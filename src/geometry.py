@@ -99,8 +99,10 @@ def to_reference(points: np.ndarray, f: PlateFrame) -> tuple[np.ndarray, np.ndar
 
 def hole_ring_count(points: np.ndarray, f: PlateFrame, tol: float = 1e-3) -> int:
     """Number of mesh nodes on the hole edge (|r - R| < tol R): a mesh-refinement descriptor."""
-    r = np.hypot(points[:, f.iu] - f.cu, points[:, f.iv] - f.cv)
-    return int((np.abs(r - f.R) < tol * f.R).sum())
+    uv = points[:, [f.iu, f.iv]]
+    r = np.hypot(uv[:, 0] - f.cu, uv[:, 1] - f.cv)
+    ring = uv[np.abs(r - f.R) < tol * f.R]
+    return int(len(np.unique(np.round(ring / (1e-6 * f.R)), axis=0)))  # unique positions (STL-safe)
 
 
 def detect_params(points: np.ndarray) -> dict[str, float]:
