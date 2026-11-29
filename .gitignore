@@ -1,0 +1,12 @@
+train/
+resume/
+data/
+.venv/
+submissions/
+results/*/loocv_preds.npz
+__pycache__/
+*.pyc
+*.tar.gz
+.pytest_cache/
+logs/
+results/*/model.npz.bak
