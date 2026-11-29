@@ -20,10 +20,13 @@ from src.metrics import aggregate, case_metrics
 from src.model import PlateSurrogate, SurrogateConfig, snapshot
 from src.physics import complete_params, features, heywood_ktn, kirsch_s1, sigma_nom
 
-PACKS = {f"d{i}": f"train/nafems-d{i}-train-v1/plate-with-hole-nafems-d{i}-train-v1" for i in range(1, 7)}
+PACKS = {f"d{i}": next((q for q in (f"train/nafems-d{i}-train-v1/plate-with-hole-nafems-d{i}-train-v1",
+                                    f"train/plate-with-hole-nafems-d{i}-train-v1") if Path(q).exists()),
+                       f"train/plate-with-hole-nafems-d{i}-train-v1") for i in range(1, 7)}
 DEFAULT_FEATURES = {"d1": ("d/W",), "d2": ("d/W",), "d3": ("d/W", "L/W"), "d4": ("d/W",),
                     "d5": ("d/W", "ow/W", "oz/L"), "d6": ("d/W", "L/W", "ow/W", "oz/L")}
 KTN_PACKS = {"d1", "d2", "d3", "d4"}
+DEFAULT_K_FEATURES = {"d5": ("d/W", "R/e", "oz/L"), "d6": ("d/W", "L/W", "R/e", "oz/L")}
 VARIANTS = {"podgp": ("gp", False), "podgp_fieldpeak": ("field", False), "podgp_peakmatch": ("gp", True)}
 
 
@@ -50,10 +53,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=sorted(PACKS))
     ap.add_argument("--features", nargs="*")
+    ap.add_argument("--k-features", nargs="*", help="inputs of the peak/Kt head (default per pack)")
     ap.add_argument("--loo", default="full", choices=["full", "warm"])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--prior", action="store_true", help="learn residual on Kirsch/Heywood prior field")
+    ap.add_argument("--tag", default="", help="suffix for the results folder (experiments)")
     a = ap.parse_args()
-    out = Path("results") / a.dataset
+    out = Path("results") / (a.dataset + a.tag)
     out.mkdir(parents=True, exist_ok=True)
     feats = tuple(a.features) if a.features else DEFAULT_FEATURES[a.dataset]
     has_ktn = a.dataset in KTN_PACKS
@@ -65,7 +71,8 @@ def main() -> None:
     P = [complete_params(c.params) for c in cases]
     X = np.stack([features(p, feats) for p in P])
     Kall = np.array([c.peak / sigma_nom(p) for c, p in zip(cases, P)])
-    cfg = SurrogateConfig(feature_keys=feats, seed=a.seed)
+    kfeats = tuple(a.k_features) if a.k_features else DEFAULT_K_FEATURES.get(a.dataset)
+    cfg = SurrogateConfig(feature_keys=feats, k_feature_keys=kfeats, seed=a.seed, prior=a.prior)
     t0 = time.time()
     full = PlateSurrogate(cfg).fit(cases, snaps)
     t_fit = time.time() - t0
@@ -111,6 +118,8 @@ def main() -> None:
     src, pm = VARIANTS[best]
     final = PlateSurrogate(replace(cfg, peak_source=src, peak_match=pm)).fit(cases, snaps)
     final.calib_field, final.calib_peak = calib_field, calib_peak
+    final.provenance = {"benchmark": f"nafems-{a.dataset}", "cases": [c.name for c in cases],
+                        "loocv_overall": agg[best]["overall"], "created": time.strftime("%Y-%m-%d")}
     final.save(out / "model.npz")
     t1 = time.time()
     final.predict(cases[0].points, cases[0].params)
@@ -128,7 +137,7 @@ def main() -> None:
         w.writerow(["method", "overall", "global", "field", "mae_MPa", "ae_in_peak_MPa", "worst_r2"])
         for k, v in agg.items():
             w.writerow([k, v["overall"], v["global"], v["field"], v["mae"], v["ae_in_peak"], v["worst_r2"]])
-    metrics = {"dataset": a.dataset, "n_cases": n, "features": feats, "n_modes": len(final.gps),
+    metrics = {"dataset": a.dataset, "n_cases": n, "features": feats, "k_features": kfeats, "prior": a.prior, "n_modes": len(final.gps),
                "loo": a.loo, "chosen_variant": best, "prep_time_s": t_prep, "train_time_s": t_fit,
                "inference_time_s": t_inf, "calib_field": calib_field, "calib_peak": calib_peak,
                "coverage95_field": cov_field, "coverage95_peak": cov_peak, "loocv": agg,

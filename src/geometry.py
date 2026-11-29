@@ -30,14 +30,24 @@ class PlateFrame:
     v_hi: float
 
 
-def plate_axes(points: np.ndarray) -> tuple[int, int]:
-    """(width axis, length axis) global indices; raises if the plate is not planar/axis-aligned."""
+def plate_axes(points: np.ndarray, params: dict[str, float] | None = None) -> tuple[int, int]:
+    """(width axis, length/load axis) global indices.
+
+    With params, the axes are matched to W_mm / L_mm (the load is along L even when L < W);
+    ties (square plates) keep the NAFEMS convention: load along the higher-index axis (z).
+    Without params, the longer in-plane side is taken as the load direction.
+    Raises if the plate is not planar and axis-aligned.
+    """
     ext = np.ptp(points, axis=0)
     normal = int(np.argmin(ext))
     if ext[normal] > 1e-3 * ext.max():
         raise ValueError("mesh is not a planar, axis-aligned plate")
     a, b = [i for i in range(3) if i != normal]
-    return (a, b) if ext[a] <= ext[b] else (b, a)
+    if params is not None:
+        W, L = params["W_mm"], params["L_mm"]
+        keep = abs(ext[a] - W) + abs(ext[b] - L) <= abs(ext[b] - W) + abs(ext[a] - L) + 1e-6 * (W + L)
+        return (a, b) if keep else (b, a)
+    return (a, b) if ext[a] <= ext[b] * (1 + 1e-9) else (b, a)
 
 
 def _circle_fit(uv: np.ndarray) -> tuple[np.ndarray, float]:
@@ -67,7 +77,7 @@ def _largest_empty_circle(uv: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.
 
 def fit_frame(points: np.ndarray, params: dict[str, float] | None = None) -> PlateFrame:
     """Build the reference frame; hole centre from params (verified on the mesh) or detected."""
-    iu, iv = plate_axes(points)
+    iu, iv = plate_axes(points, params)
     uv = points[:, [iu, iv]]
     lo, hi = uv.min(0), uv.max(0)
     c0 = None

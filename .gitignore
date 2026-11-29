@@ -10,3 +10,5 @@ __pycache__/
 .pytest_cache/
 logs/
 results/*/model.npz.bak
+results/d?_*/model.npz
+results/d?_*/loocv_preds.npz

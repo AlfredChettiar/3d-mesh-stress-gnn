@@ -15,6 +15,9 @@ FEATURES = {  # dimensionless geometry groups (similarity variables)
     "ow/W": lambda p: p["offset_w_mm"] / p["W_mm"],
     "oz/L": lambda p: p["offset_z_mm"] / p["L_mm"],
     "t/W": lambda p: p["t_mm"] / p["W_mm"],
+    "logL/W": lambda p: float(np.log(p["L_mm"] / p["W_mm"])),
+    # eccentric hole: radius over distance from hole centre to the nearer long edge
+    "R/e": lambda p: (p["d_mm"] / 2) / (p["W_mm"] / 2 - abs(p["offset_w_mm"])),
 }
 
 

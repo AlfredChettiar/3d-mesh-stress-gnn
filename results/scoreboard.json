@@ -1,0 +1,12 @@
+{
+  "nafems-d1": {
+    "job_id": "oMNUng", "model": "PA-PODGP-d1", "submitted": "2026-11-29",
+    "loocv": {"overall": 0.99876, "global": 0.99827, "field": 0.99925},
+    "holdout": {"overall": 1.000, "global": 0.999, "field": 1.000, "s1_r2": 1.000,
+                "mae_MPa": 0.114, "me_MPa": -0.015, "rmse_MPa": 0.273,
+                "ae_in_peak_MPa": 1.205, "ae_at_peak_MPa": 1.421, "train_time": "2s"},
+    "rank_overall_leaderboard": "1 of 72",
+    "previous_best_d1": {"model": "Two-Stream Transformer TST_ktnout_s7", "overall": 0.989, "global": 0.983,
+                          "field": 0.994, "mae_MPa": 1.883, "ae_in_peak_MPa": 8.053, "train_time": "17m 32s (GPU)"}
+  }
+}

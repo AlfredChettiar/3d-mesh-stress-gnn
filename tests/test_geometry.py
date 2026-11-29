@@ -45,3 +45,11 @@ def test_raster_roundtrip(d1_cases):
     back = grid_lookup(rasterize(sig, th, c.tris, c.s1 / sn), sig, th) * sn
     e = back - c.s1
     assert 1 - (e ** 2).sum() / ((c.s1 - c.s1.mean()) ** 2).sum() > 0.9999
+
+
+def test_load_axis_follows_params_when_plate_is_wide():
+    rng = np.random.default_rng(0)
+    pts = np.column_stack([np.zeros(500), rng.uniform(-450, 450, 500), rng.uniform(-200, 200, 500)])
+    from src.geometry import plate_axes
+    assert plate_axes(pts, {"W_mm": 900.0, "L_mm": 400.0}) == (1, 2)
+    assert plate_axes(pts, None) == (2, 1)
