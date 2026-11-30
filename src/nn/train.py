@@ -101,6 +101,7 @@ def main() -> None:
     out = Path("runs") / cfg.pack / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
     out.mkdir(parents=True, exist_ok=True)
     logf = open(out / "train.log", "w", encoding="utf-8")
+    (out / "epochs.csv").write_text("epoch,train_loss,lr,elapsed_s\n", encoding="utf-8")
 
     def log(msg: str) -> None:
         print(msg, flush=True)
@@ -153,6 +154,8 @@ def main() -> None:
             opt.step()
             losses.append(loss.item())
         out_of_time = budget > 0 and time.time() - t0 >= budget
+        with open(out / "epochs.csv", "a", encoding="utf-8") as ef:
+            ef.write(f"{ep},{np.mean(losses):.6f},{opt.param_groups[0]['lr']:.3e},{time.time() - t0:.1f}\n")
         if ep % cfg.eval_every == 0 or ep == cfg.epochs or out_of_time or time.time() - last_eval > 300:
             last_eval = time.time()
             agg, _ = evaluate(model, samples, tens, va, cfg.pack, mean, std)
