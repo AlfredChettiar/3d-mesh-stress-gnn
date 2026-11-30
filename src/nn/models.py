@@ -35,6 +35,11 @@ class PhysicsAttention(nn.Module):
         self.out = nn.Sequential(nn.Linear(dim, dim), nn.Dropout(dropout))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, N, C)
+        # Sums over all N nodes overflow fp16 on large meshes (>100k nodes): keep this block in fp32.
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            return self._forward(x.float())
+
+    def _forward(self, x: torch.Tensor) -> torch.Tensor:
         B, N, C = x.shape
         fx = self.in_fx(x).view(B, N, self.h, self.dh).transpose(1, 2)        # B H N d
         xm = self.in_x(x).view(B, N, self.h, self.dh).transpose(1, 2)

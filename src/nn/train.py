@@ -151,7 +151,7 @@ def main() -> None:
         f"device {cfg.device}{' (' + torch.cuda.get_device_name(0) + ', fp16 amp)' if cfg.amp else ''}")
 
     best, best_ep, hist, t0 = (-1.0, -float("inf")), 0, [], time.time()
-    last_eval, steps, stop = t0, 0, False
+    last_eval, steps, stop, skipped = t0, 0, False, 0
     for ep in range(1, cfg.epochs + 1):
         model.train()
         losses = []
@@ -171,6 +171,9 @@ def main() -> None:
             pred = pred.float()
             w = 1.0 + cfg.peak_weight * (y >= torch.quantile(y, 0.95)).float()
             loss = (w * (pred - y) ** 2).mean()
+            if not torch.isfinite(loss):          # never let a bad step poison the weights
+                skipped += 1
+                continue
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -184,6 +187,12 @@ def main() -> None:
         if ep % cfg.eval_every == 0 or ep == cfg.epochs or out_of_time or time.time() - last_eval > 300:
             last_eval = time.time()
             agg, _ = evaluate(model, samples, tens, va, mean, std)
+            if not np.isfinite(agg["rmse"]):              # weights went bad: restore best and halve LR
+                ck = torch.load(out / "model.pt", weights_only=False, map_location=cfg.device)
+                model.load_state_dict(ck["state"])
+                cfg.lr *= 0.5
+                log(f"ep {ep:4d} non-finite validation: restored best checkpoint, lr -> {cfg.lr:.1e}")
+                agg = {"overall": -1.0, "global": 0.0, "field": 0.0, "rmse": float("inf"), "per_pack": {}}
             hist.append({"epoch": ep, "train_loss": float(np.mean(losses)), **{k: agg[k] for k in ("overall", "global", "field")},
                          "elapsed_s": time.time() - t0})
             flag = ""
@@ -193,7 +202,8 @@ def main() -> None:
                 torch.save({"state": model.state_dict(), "config": asdict(cfg), "mean": mean, "std": std,
                             "in_dim": samples[0]["x"].shape[1]}, out / "model.pt")
             log(f"ep {ep:4d} loss {np.mean(losses):.4f} val overall {agg['overall']:.4f} "
-                f"global {agg['global']:.4f} field {agg['field']:.4f} [{time.time() - t0:.0f}s]{flag}")
+                f"global {agg['global']:.4f} field {agg['field']:.4f} [{time.time() - t0:.0f}s]{flag}"
+                + (f" (skipped {skipped} non-finite steps)" if skipped else ""))
             if len(packs) > 1:
                 log("        per pack overall: " + "  ".join(f"{k} {v['overall']:.3f}" for k, v in agg["per_pack"].items()))
             if ep - best_ep >= cfg.patience:
@@ -216,7 +226,7 @@ def main() -> None:
     (out / "metrics.json").write_text(json.dumps({
         "config": asdict(cfg), "n_params": n_params(model), "train_cases": [samples[i]["name"] for i in tr],
         "val_cases": [samples[i]["name"] for i in va], "best_epoch": best_ep, "train_time_s": train_time,
-        "inference_time_s_per_case": infer, "threads": torch.get_num_threads(), "val": agg, "val_cases_metrics": rows,
+        "inference_time_s_per_case": infer, "skipped_nonfinite_steps": skipped, "threads": torch.get_num_threads(), "val": agg, "val_cases_metrics": rows,
         "torch": torch.__version__}, indent=2))
     log(f"DONE {cfg.model} {cfg.pack}: val overall {agg['overall']:.4f} global {agg['global']:.4f} "
           f"field {agg['field']:.4f} | best epoch {best_ep} | train {train_time / 60:.1f} min | "

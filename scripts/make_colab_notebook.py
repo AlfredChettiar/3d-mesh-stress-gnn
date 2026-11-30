@@ -40,7 +40,7 @@ def code(text: str) -> dict:
             "source": text.strip().splitlines(keepends=True)}
 
 
-def build(minutes: int) -> dict:
+def build(minutes: int, models: list[str]) -> dict:
     cells = [
         md("""
 # Mesh stress surrogate: Transolver vs MeshGraphNet on GPU
@@ -125,11 +125,14 @@ def run_with_monitor(cmd, every=30):
 """),
         code(f"""
 # 6. Joint model on all six packs: Transolver ({minutes} min budget)
-run_with_monitor("python -m src.nn.train --pack all --model transolver --epochs 5000 --max-minutes {minutes}")
+MODELS = {models!r}     # edit to re-run only one model, e.g. ["transolver"]
+if "transolver" in MODELS:
+    run_with_monitor("python -m src.nn.train --pack all --model transolver --epochs 5000 --max-minutes {minutes}")
 """),
         code(f"""
 # 7. Joint model on all six packs: MeshGraphNet ({minutes} min budget)
-run_with_monitor("python -m src.nn.train --pack all --model mgn --epochs 5000 --max-minutes {minutes}")
+if "mgn" in MODELS:
+    run_with_monitor("python -m src.nn.train --pack all --model mgn --epochs 5000 --max-minutes {minutes}")
 """),
         code("""
 # 8. Summary (also saved to Drive as runs/summary.md)
@@ -150,9 +153,11 @@ for m in ("transolver", "mgn"):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=90)
+    ap.add_argument("--models", nargs="+", default=["transolver", "mgn"])
+    ap.add_argument("--out", default="notebooks/train_colab.ipynb")
     a = ap.parse_args()
-    out = Path("notebooks/train_colab.ipynb")
-    out.write_text(json.dumps(build(a.minutes), separators=(",", ":")))
+    out = Path(a.out)
+    out.write_text(json.dumps(build(a.minutes, a.models), separators=(",", ":")))
     print(out, f"{out.stat().st_size / 1e3:.0f} kB")
 
 
