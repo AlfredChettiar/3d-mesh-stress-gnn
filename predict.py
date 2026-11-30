@@ -26,7 +26,10 @@ from src.metrics import case_metrics
 from src.nn.data import SPLITS, blind_test_cases, geometry_key, load_samples
 from src.nn.models import build_model
 
-DEFAULT_MODEL = "runs/d1/transolver/seed0/model.pt"
+def latest_model(pattern: str = "runs/*/*/*/model.pt") -> str:
+    """Most recently trained checkpoint (smoke runs excluded)."""
+    c = [p for p in Path(".").glob(pattern) if "smoke" not in str(p)]
+    return str(max(c, key=lambda p: p.stat().st_mtime)) if c else ""
 AXES = {"x": 0, "y": 1, "z": 2}
 
 
@@ -59,7 +62,7 @@ def main() -> None:
     ap.add_argument("--load-N", type=float)
     ap.add_argument("--thickness-mm", type=float)
     ap.add_argument("--load-axis", default="z", choices=list(AXES))
-    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--model", default=None, help="checkpoint (default: most recently trained model)")
     ap.add_argument("--out", default="predictions")
     a = ap.parse_args()
 
@@ -87,7 +90,7 @@ def main() -> None:
     sample = tension_sample(name, pts, tris, load_N, t_mm, AXES[a.load_axis])
     feats = build_features(sample)
 
-    model_path = Path(a.model)
+    model_path = Path(a.model or latest_model())
     model, ck = load_model(model_path)
     cfg = ck["config"]
     t0 = time.time()
