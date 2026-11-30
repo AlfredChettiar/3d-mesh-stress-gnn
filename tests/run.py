@@ -20,7 +20,22 @@ class _MonkeyPatch:
             d.pop(k, None) if v is KeyError else d.__setitem__(k, v)
 
 
+class _Tee:
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
 def main() -> int:
+    Path("logs").mkdir(exist_ok=True)
+    sys.stdout = _Tee(sys.__stdout__, open("logs/tests.log", "w", encoding="utf-8"))
     import types
     fake = types.ModuleType("pytest")
     fake.skip = lambda msg="": (_ for _ in ()).throw(_Skip(msg))

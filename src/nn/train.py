@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import time
 from dataclasses import asdict, dataclass, field
@@ -40,6 +41,7 @@ class TrainConfig:
     patience: int = 80              # epochs without validation improvement before stopping
     val_frac: float = 0.2
     threads: int = 0
+    max_minutes: float = 0.0        # wall-clock training budget (0 = epochs/patience only)
     model_kw: dict = field(default_factory=dict)
 
 
@@ -78,10 +80,12 @@ def main() -> None:
     ap.add_argument("--lr", type=float)
     ap.add_argument("--subsample", type=int)
     ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--max-minutes", type=float, default=0.0, help="wall-clock budget; same for every model")
     ap.add_argument("--model-kw", default="{}", help='JSON, e.g. {"width": 128, "layers": 6}')
     ap.add_argument("--smoke", action="store_true", help="tiny run to check the pipeline")
     a = ap.parse_args()
-    cfg = TrainConfig(pack=a.pack, model=a.model, seed=a.seed, threads=a.threads, model_kw=json.loads(a.model_kw))
+    cfg = TrainConfig(pack=a.pack, model=a.model, seed=a.seed, threads=a.threads, max_minutes=a.max_minutes,
+                      model_kw=json.loads(a.model_kw))
     if a.model == "mgn":
         cfg.epochs, cfg.eval_every, cfg.patience = 150, 5, 40
     for k in ("epochs", "lr", "subsample"):
@@ -96,6 +100,12 @@ def main() -> None:
     rng = np.random.default_rng(cfg.seed)
     out = Path("runs") / cfg.pack / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
     out.mkdir(parents=True, exist_ok=True)
+    logf = open(out / "train.log", "w", encoding="utf-8")
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+        logf.write(msg + "\n")
+        logf.flush()
 
     samples = load_samples(cfg.pack)
     tr, va = split_cases(samples, cfg.val_frac, seed=0)      # split fixed per pack, shared by all models
@@ -106,15 +116,26 @@ def main() -> None:
     tens = [to_torch(s, mean, std) for s in samples]
     model = build_model(cfg.model, samples[0]["x"].shape[1], **cfg.model_kw)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=cfg.lr, total_steps=cfg.epochs * len(tr), pct_start=0.05)
-    print(f"{cfg.model} on {cfg.pack}: {n_params(model):,} params, train {len(tr)} / val {len(va)} cases, "
-          f"threads {torch.get_num_threads()}", flush=True)
+    budget = cfg.max_minutes * 60.0
 
-    best, best_ep, hist, t0 = -1.0, 0, [], time.time()
+    def set_lr(frac: float) -> None:
+        """3 % linear warm-up, then cosine decay over the epoch or time budget (whichever is tighter)."""
+        f = min(max(frac, 0.0), 1.0)
+        lr = cfg.lr * (f / 0.03 if f < 0.03 else 0.5 * (1 + math.cos(math.pi * (f - 0.03) / 0.97)))
+        for g in opt.param_groups:
+            g["lr"] = max(lr, 1e-6)
+
+    log(f"{cfg.model} on {cfg.pack}: {n_params(model):,} params, train {len(tr)} / val {len(va)} cases, "
+        f"threads {torch.get_num_threads()}, budget {cfg.max_minutes or '-'} min, torch {torch.__version__}")
+
+    best, best_ep, hist, t0 = (-1.0, -float("inf")), 0, [], time.time()
+    last_eval, steps, stop = t0, 0, False
     for ep in range(1, cfg.epochs + 1):
         model.train()
         losses = []
         for i in rng.permutation(tr):
+            steps += 1
+            set_lr(max(steps / (cfg.epochs * len(tr)), (time.time() - t0) / budget if budget else 0.0))
             t = tens[i]
             y = t["y"]
             if cfg.model == "transolver" and len(y) > cfg.subsample:
@@ -130,22 +151,28 @@ def main() -> None:
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
-            sched.step()
             losses.append(loss.item())
-        if ep % cfg.eval_every == 0 or ep == cfg.epochs:
+        out_of_time = budget > 0 and time.time() - t0 >= budget
+        if ep % cfg.eval_every == 0 or ep == cfg.epochs or out_of_time or time.time() - last_eval > 300:
+            last_eval = time.time()
             agg, _ = evaluate(model, samples, tens, va, cfg.pack, mean, std)
             hist.append({"epoch": ep, "train_loss": float(np.mean(losses)), **{k: agg[k] for k in ("overall", "global", "field")},
                          "elapsed_s": time.time() - t0})
             flag = ""
-            if agg["overall"] > best:
-                best, best_ep, flag = agg["overall"], ep, " *"
+            key = (agg["overall"], -agg["rmse"])     # R² is clamped at 0 early on: break ties on RMSE
+            if key > best:
+                best, best_ep, flag = key, ep, " *"
                 torch.save({"state": model.state_dict(), "config": asdict(cfg), "mean": mean, "std": std,
                             "in_dim": samples[0]["x"].shape[1]}, out / "model.pt")
-            print(f"ep {ep:4d} loss {np.mean(losses):.4f} val overall {agg['overall']:.4f} "
-                  f"global {agg['global']:.4f} field {agg['field']:.4f} [{time.time() - t0:.0f}s]{flag}", flush=True)
+            log(f"ep {ep:4d} loss {np.mean(losses):.4f} val overall {agg['overall']:.4f} "
+                f"global {agg['global']:.4f} field {agg['field']:.4f} [{time.time() - t0:.0f}s]{flag}")
             if ep - best_ep >= cfg.patience:
-                print(f"early stop at epoch {ep} (best {best_ep})", flush=True)
-                break
+                log(f"early stop at epoch {ep} (best {best_ep})")
+                stop = True
+        if stop or out_of_time:
+            if out_of_time:
+                log(f"time budget reached at epoch {ep}")
+            break
     train_time = time.time() - t0
     ck = torch.load(out / "model.pt", weights_only=False)
     model.load_state_dict(ck["state"])
@@ -161,9 +188,10 @@ def main() -> None:
         "val_cases": [samples[i]["name"] for i in va], "best_epoch": best_ep, "train_time_s": train_time,
         "inference_time_s_per_case": infer, "threads": torch.get_num_threads(), "val": agg, "val_cases_metrics": rows,
         "torch": torch.__version__}, indent=2))
-    print(f"DONE {cfg.model} {cfg.pack}: val overall {agg['overall']:.4f} global {agg['global']:.4f} "
+    log(f"DONE {cfg.model} {cfg.pack}: val overall {agg['overall']:.4f} global {agg['global']:.4f} "
           f"field {agg['field']:.4f} | best epoch {best_ep} | train {train_time / 60:.1f} min | "
-          f"inference {infer:.2f} s/case", flush=True)
+        f"inference {infer:.2f} s/case")
+    logf.close()
 
 
 if __name__ == "__main__":
