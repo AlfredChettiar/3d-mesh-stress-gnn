@@ -35,18 +35,23 @@ def edges_from_tris(tris: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return uniq, counts
 
 
-def from_nafems_case(case, load_axis: int = 2) -> MeshSample:
-    """NAFEMS plate packs: min-z edge held in z, max-z edge pulled uniformly in +z (checked on U)."""
-    p = case.points
-    a = p[:, load_axis]
+def tension_sample(name: str, points: np.ndarray, tris: np.ndarray, load_N: float, thickness_mm: float,
+                   load_axis: int = 2, target: np.ndarray | None = None, meta: dict | None = None) -> MeshSample:
+    """Shell in tension along ``load_axis``: min edge held, max edge pulled uniformly (NAFEMS convention)."""
+    a = points[:, load_axis]
     tol = 1e-6 * np.ptp(a)
     fixed = a <= a.min() + tol
     loaded = a >= a.max() - tol
-    load_dir = np.zeros_like(p)
+    load_dir = np.zeros_like(points)
     load_dir[loaded, load_axis] = 1.0
-    return MeshSample(name=case.name, points=p, tris=case.tris, fixed=fixed, load_dir=load_dir,
-                      load_N=float(case.params["F_N"]), thickness=float(case.params["t_mm"]),
-                      target=case.s1, meta={"params": case.params, "peak": case.peak, "ktn": case.ktn})
+    return MeshSample(name=name, points=points, tris=tris, fixed=fixed, load_dir=load_dir, load_N=float(load_N),
+                      thickness=float(thickness_mm), target=target, meta=meta or {})
+
+
+def from_nafems_case(case, load_axis: int = 2) -> MeshSample:
+    """NAFEMS plate packs: min-z edge held in z, max-z edge pulled uniformly in +z (checked on U)."""
+    return tension_sample(case.name, case.points, case.tris, case.params["F_N"], case.params["t_mm"], load_axis,
+                          target=case.s1, meta={"params": case.params, "peak": case.peak, "ktn": case.ktn})
 
 
 def _nearest_dist(a: np.ndarray, b: np.ndarray, chunk: int = 4096) -> np.ndarray:

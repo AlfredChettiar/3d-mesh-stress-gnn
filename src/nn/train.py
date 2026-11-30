@@ -143,7 +143,8 @@ def main() -> None:
     samples, tr, va = [], [], []
     for pk in packs:                                         # split fixed per pack, shared by all models
         ss = [{**s, "pack": pk} for s in load_samples(pk)]
-        t_, v_ = split_cases(ss, cfg.val_frac, seed=0)
+        t_, v_ = split_cases(ss, pk)                        # blind-test meshes never enter training
+
         tr += [len(samples) + i for i in t_]
         va += [len(samples) + i for i in v_]
         samples += ss

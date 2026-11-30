@@ -45,13 +45,63 @@ def load_samples(pack: str) -> list[dict]:
             for i, m in enumerate(meta)]
 
 
-def split_cases(samples: list[dict], val_frac: float = 0.2, seed: int = 0) -> tuple[list[int], list[int]]:
-    """Seeded split; validation cases are drawn from the interior of the varied-parameter envelope."""
-    keys = sorted(samples[0]["params"])
-    P = np.array([[s["params"][k] for k in keys] for s in samples])
-    varied = np.ptp(P, axis=0) > 0
-    edge = (np.isclose(P[:, varied], P[:, varied].min(0)) | np.isclose(P[:, varied], P[:, varied].max(0))).any(1)
-    interior = np.flatnonzero(~edge)
-    n_val = max(1, int(round(val_frac * len(samples))))
-    val = sorted(np.random.default_rng(seed).choice(interior, size=min(n_val, len(interior)), replace=False).tolist())
-    return [i for i in range(len(samples)) if i not in val], val
+SPLITS = Path("data/splits.json")
+
+
+def geometry_key(x: np.ndarray, l_ref: float) -> str:
+    """Identifies a mesh geometry from its scaled coordinates (same mesh in two packs -> same key)."""
+    c = x[:, :3].astype(np.float64)
+    return f"{len(x)}:{l_ref:.3f}:{np.abs(c).sum():.4f}:{(c ** 2).sum():.4f}"
+
+
+def make_splits(val_frac: float = 0.15, test_frac: float = 0.15, seed: int = 0) -> dict:
+    """Mesh-grouped train / val / blind-test split over all six packs, saved to data/splits.json.
+
+    Cases sharing a mesh (e.g. D1/D2/D4 differ only in load or thickness) always get the same role.
+    Val and test groups are drawn from the interior of each pack's varied-parameter envelope.
+    The blind test set is never used for training or model selection (only by predict.py).
+    """
+    groups: dict[str, list[tuple[str, str]]] = {}
+    edge_groups: set[str] = set()
+    for pk in PACK_DIRS:
+        ss = load_samples(pk)
+        keys = sorted(ss[0]["params"])
+        P = np.array([[s["params"][k] for k in keys] for s in ss])
+        var = np.ptp(P, axis=0) > 0
+        edge = (np.isclose(P[:, var], P[:, var].min(0)) | np.isclose(P[:, var], P[:, var].max(0))).any(1)
+        for s, e in zip(ss, edge):
+            g = geometry_key(s["x"], s["l_ref"])
+            groups.setdefault(g, []).append((pk, s["name"]))
+            if e:
+                edge_groups.add(g)
+        del ss
+    rng = np.random.default_rng(seed)
+    interior = sorted(set(groups) - edge_groups)
+    rng.shuffle(interior)
+    n_test, n_val = round(test_frac * len(groups)), round(val_frac * len(groups))
+    role = {g: "train" for g in groups}
+    role.update({g: "test" for g in interior[:n_test]})
+    role.update({g: "val" for g in interior[n_test:n_test + n_val]})
+    cases = {pk: {} for pk in PACK_DIRS}
+    for g, members in groups.items():
+        for pk, name in members:
+            cases[pk][name] = {"role": role[g], "geometry": g}
+    out = {"seed": seed, "val_frac": val_frac, "test_frac": test_frac, "n_geometries": len(groups), "cases": cases}
+    SPLITS.parent.mkdir(parents=True, exist_ok=True)
+    SPLITS.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def split_cases(samples: list[dict], pack: str) -> tuple[list[int], list[int]]:
+    """(train, val) indices for a pack from data/splits.json; blind-test cases are excluded entirely."""
+    roles = json.loads(SPLITS.read_text())["cases"][pack]
+    tr = [i for i, s in enumerate(samples) if roles[s["name"]]["role"] == "train"]
+    va = [i for i, s in enumerate(samples) if roles[s["name"]]["role"] == "val"]
+    return tr, va
+
+
+def blind_test_cases() -> list[tuple[str, str, str]]:
+    """(pack, case name, case folder) of every blind-test case."""
+    cases = json.loads(SPLITS.read_text())["cases"]
+    return [(pk, n, str(Path(pack_dir(pk)) / "cases" / n)) for pk, d in cases.items() for n, v in sorted(d.items())
+            if v["role"] == "test"]

@@ -1,0 +1,159 @@
+"""Apply a trained mesh surrogate to any plate mesh and write HyperView files. Standalone: not used by training.
+
+Usage (Windows: predict.bat ...):
+  python predict.py --case train/plate-with-hole-nafems-d4-train-v1/cases/case3_Train412
+  python predict.py --mesh my_plate.vtu --load-N 100000 --thickness-mm 5 [--load-axis z]
+  [--model runs/d1/transolver/seed0/model.pt] [--out predictions]
+Writes predictions/<case>__<model>/: model.fem + results.hwascii (HyperView), prediction.vtu (ParaView),
+report.md / report.json (accuracy vs FEA when the mesh carries FEA results, plus input-range checks).
+Units: mm, N, MPa.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from src.dataset import FIELD, read_yml_scalars
+from src.export_hw import write_fem, write_hwascii
+from src.io_vtu import read_vtk_xml, triangulate, write_vtu
+from src.meshdata import build_features, tension_sample
+from src.metrics import case_metrics
+from src.nn.data import SPLITS, blind_test_cases, geometry_key, load_samples
+from src.nn.models import build_model
+
+DEFAULT_MODEL = "runs/d1/transolver/seed0/model.pt"
+AXES = {"x": 0, "y": 1, "z": 2}
+
+
+def load_model(path: Path) -> tuple[torch.nn.Module, dict]:
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    cfg = ck["config"]
+    m = build_model(cfg["model"], ck["in_dim"], **cfg["model_kw"])
+    m.load_state_dict(ck["state"])
+    return m.eval(), ck
+
+
+def training_ranges(run_dir: Path, packs: list[str]) -> dict:
+    """Input ranges seen in training (thickness, plate size, node count) for the out-of-range check."""
+    mfile = run_dir / "metrics.json"
+    names = set(json.loads(mfile.read_text())["train_cases"]) if mfile.exists() else None
+    rows = [s for pk in packs for s in load_samples(pk) if names is None or s["name"] in names]
+    t = [s["params"]["t_mm"] for s in rows]
+    lref = [s["l_ref"] for s in rows]
+    n = [s["n"] for s in rows]
+    return {"thickness_mm": (min(t), max(t)), "plate_diag_mm": (min(lref), max(lref)), "nodes": (min(n), max(n)),
+            "n_train_cases": len(rows)}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    src_ = ap.add_mutually_exclusive_group(required=True)
+    src_.add_argument("--list-blind", action="store_true", help="list blind-test cases (never used in training/selection)")
+    src_.add_argument("--case", help="NAFEMS case folder (<name>.vtu + case_data.yml)")
+    src_.add_argument("--mesh", help=".vtu/.vtp shell mesh (needs --load-N and --thickness-mm)")
+    ap.add_argument("--load-N", type=float)
+    ap.add_argument("--thickness-mm", type=float)
+    ap.add_argument("--load-axis", default="z", choices=list(AXES))
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--out", default="predictions")
+    a = ap.parse_args()
+
+    if a.list_blind:
+        for pk, name, folder in blind_test_cases():
+            print(f"{pk}  {name:18s} {folder}")
+        return
+    meta: dict = {}
+    if a.case:
+        case_dir = Path(a.case)
+        meta = read_yml_scalars(case_dir / "case_data.yml")
+        mesh_path = case_dir / f"{meta.get('nafems_case', '')}.vtu"
+        mesh_path = mesh_path if mesh_path.exists() else next(case_dir.glob("*.vtu"))
+        name = case_dir.name
+    else:
+        mesh_path, name = Path(a.mesh), Path(a.mesh).stem
+    load_N = a.load_N if a.load_N is not None else meta.get("F_N")
+    t_mm = a.thickness_mm if a.thickness_mm is not None else meta.get("t_mm")
+    if load_N is None or t_mm is None:
+        ap.error("load and thickness unknown: pass --load-N and --thickness-mm")
+
+    m = read_vtk_xml(mesh_path)
+    pts, tris = m["points"], triangulate(m["connectivity"], m["offsets"], m["types"])
+    truth = m["point_data"].get(FIELD)
+    sample = tension_sample(name, pts, tris, load_N, t_mm, AXES[a.load_axis])
+    feats = build_features(sample)
+
+    model_path = Path(a.model)
+    model, ck = load_model(model_path)
+    cfg = ck["config"]
+    t0 = time.time()
+    with torch.no_grad():
+        out = model(torch.from_numpy(feats.x), torch.from_numpy(feats.edges), torch.from_numpy(feats.edge_attr))
+    s1 = (out[:, 0].double().numpy() * ck["std"] + ck["mean"]) * feats.sigma_ref
+    infer_s = time.time() - t0
+
+    packs = [f"d{i}" for i in range(1, 7)] if cfg["pack"] == "all" else cfg["pack"].split(",")
+    rng = training_ranges(model_path.parent, packs)
+    lref = float(np.linalg.norm(np.ptp(pts, axis=0)))
+    checks = {"thickness_mm": t_mm, "plate_diag_mm": lref, "nodes": len(pts)}
+    warnings = [f"{k} = {v:.4g} is outside the training range {rng[k][0]:.4g} - {rng[k][1]:.4g}"
+                for k, v in checks.items() if not rng[k][0] * 0.98 <= v <= rng[k][1] * 1.02]
+    # leak check by GEOMETRY (packs share meshes, e.g. D1/D2/D4 differ only in load or thickness)
+    mfile = model_path.parent / "metrics.json"
+    roles = json.loads(SPLITS.read_text())["cases"] if SPLITS.exists() else {}
+    geo = {v["geometry"]: (pk, n) for pk, d in roles.items() for n, v in d.items()}
+    seen = {}
+    if mfile.exists():
+        r = json.loads(mfile.read_text())
+        for role_name, key in (("TRAINING", "train_cases"), ("VALIDATION (checkpoint selection)", "val_cases")):
+            for n in r.get(key, []):
+                for pk in packs:
+                    if n in roles.get(pk, {}):
+                        seen[roles[pk][n]["geometry"]] = (role_name, pk, n)
+    g = geometry_key(feats.x, feats.l_ref)
+    if g in seen:
+        role_name, pk, n = seen[g]
+        warnings.append(f"this exact mesh was in the model's {role_name} set ({pk} {n}) - not a blind test")
+    status = "seen" if g in seen else "unseen by this model"
+
+    run = model_path.parent.name
+    out_dir = Path(a.out) / f"{name}__{cfg['model']}_{cfg['pack']}_{run}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fields = {"S1 predicted [MPa]": s1}
+    report = {"mesh": str(mesh_path), "model": str(model_path), "model_type": cfg["model"], "trained_on": cfg["pack"],
+              "nodes": len(pts), "load_N": load_N, "thickness_mm": t_mm, "inference_s": infer_s,
+              "predicted_peak_S1_MPa": float(s1.max()), "training_ranges": rng, "warnings": warnings,
+              "mesh_status": status}
+    if truth is not None:
+        truth = np.asarray(truth, float)
+        err = s1 - truth
+        fields.update({"S1 FEA [MPa]": truth, "Error pred-FEA [MPa]": err, "Abs error [MPa]": np.abs(err)})
+        cm = case_metrics(s1, truth, float(s1.max()), float(truth.max()))
+        report.update({"fea_peak_S1_MPa": float(truth.max()), "field_R2": cm["r2"], "MAE_MPa": cm["mae"],
+                       "RMSE_MPa": cm["rmse"], "peak_error_pct": 100 * (s1.max() - truth.max()) / truth.max(),
+                       "peak_accuracy": cm["acc_peak"]})
+    write_fem(out_dir / "model.fem", pts, tris, t_mm, title=name)
+    write_hwascii(out_dir / "results.hwascii", fields, title=f"{cfg['model']} prediction ({name})")
+    write_vtu(out_dir / "prediction.vtu", pts, tris, fields)
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2))
+    lines = [f"# Prediction report: {name}", "", f"- model: {cfg['model']} trained on {cfg['pack']} (`{model_path}`)",
+             f"- mesh: `{mesh_path}` ({len(pts):,} nodes), load {load_N:g} N, thickness {t_mm:g} mm",
+             f"- predicted peak S1: **{s1.max():.2f} MPa** (inference {infer_s:.2f} s)",
+             f"- mesh status: **{status}**"]
+    if truth is not None:
+        lines += [f"- FEA peak S1: {truth.max():.2f} MPa -> peak error **{report['peak_error_pct']:+.2f} %**",
+                  f"- field R²: **{report['field_R2']:.4f}**, MAE {report['MAE_MPa']:.2f} MPa, RMSE {report['RMSE_MPa']:.2f} MPa"]
+    lines += ["", "## Input-range checks", *(f"- WARNING: {w}" for w in warnings), *([] if warnings else ["- all inputs inside the training range"]),
+              "", "## View in HyperView", "1. File > Open > Model: `model.fem`; Results: `results.hwascii`, then Apply.",
+              "2. Contour > choose 'S1 predicted [MPa]' (or 'Abs error [MPa]') > Apply."]
+    (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    print(f"\nfiles in {out_dir}")
+
+
+if __name__ == "__main__":
+    main()

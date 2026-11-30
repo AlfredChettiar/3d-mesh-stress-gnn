@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 INCLUDE = ["src/__init__.py", "src/io_vtu.py", "src/dataset.py", "src/physics.py", "src/metrics.py", "src/meshdata.py",
-           "src/nn/*.py", "scripts/__init__.py", "scripts/compare_nn.py", "scripts/watch_training.py",
+           "src/nn/*.py", "src/export_hw.py", "data/splits.json", "predict.py", "scripts/__init__.py", "scripts/compare_nn.py", "scripts/watch_training.py",
            "tests/__init__.py", "tests/run.py", "tests/conftest.py", "tests/test_io_vtu.py", "tests/test_physics.py",
            "tests/test_metrics.py", "tests/test_meshdata.py", "tests/test_nn.py"]
 S3 = "https://aiphysics-public-datasets-prod.s3.us-east-2.amazonaws.com/plate-with-hole"

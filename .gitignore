@@ -1,6 +1,7 @@
 train/
 resume/
-data/
+data/*
+!data/splits.json
 .venv/
 submissions/
 results/*/loocv_preds.npz
