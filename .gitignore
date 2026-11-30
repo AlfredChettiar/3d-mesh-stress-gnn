@@ -14,3 +14,4 @@ results/d?_*/model.npz
 results/d?_*/loocv_preds.npz
 runs/*/*/*/model.pt
 runs/
+dist/

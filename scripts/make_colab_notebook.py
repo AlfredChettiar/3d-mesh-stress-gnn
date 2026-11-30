@@ -1,34 +1,48 @@
-"""Build notebooks/train_colab.ipynb: a self-contained Colab notebook with the code embedded.
+"""Build the Colab launcher notebook and the versioned code bundle.
 
-Usage: python -m scripts.make_colab_notebook [--minutes 90]
-The notebook downloads the public NAFEMS packs from S3, builds feature caches, runs the tests and a smoke run,
-then trains Transolver and MeshGraphNet jointly on all six packs on the GPU. Logs and checkpoints go to
-Google Drive (MyDrive/3d-mesh-stress-gnn) after every evaluation, so a disconnect loses little.
+Usage: python -m scripts.make_colab_notebook
+Outputs:
+  notebooks/train_colab.ipynb  fixed launcher (upload to Drive once; it never needs to change)
+  dist/code_bundle.tar.xz      code + VERSION (git commit); replace it on Drive whenever the code changes
+The launcher reads MyDrive/3d-mesh-stress-gnn/code_bundle.tar.xz, prints its VERSION, downloads the public
+NAFEMS packs (or reuses cached features on Drive), runs tests + smoke runs, then trains the models listed in the
+settings cell. Every run gets its own folder runs/<pack>/<model>/<date-time>_<version>_seed<k> on Drive.
 """
 from __future__ import annotations
 
-import argparse
-import base64
 import io
 import json
+import subprocess
 import tarfile
+import time
 from pathlib import Path
 
 INCLUDE = ["src/__init__.py", "src/io_vtu.py", "src/dataset.py", "src/physics.py", "src/metrics.py", "src/meshdata.py",
-           "src/nn/*.py", "scripts/__init__.py", "scripts/compare_nn.py", "scripts/watch_training.py", "tests/__init__.py", "tests/run.py",
-           "tests/conftest.py", "tests/test_io_vtu.py", "tests/test_physics.py", "tests/test_metrics.py",
-           "tests/test_meshdata.py", "tests/test_nn.py"]
+           "src/nn/*.py", "scripts/__init__.py", "scripts/compare_nn.py", "scripts/watch_training.py",
+           "tests/__init__.py", "tests/run.py", "tests/conftest.py", "tests/test_io_vtu.py", "tests/test_physics.py",
+           "tests/test_metrics.py", "tests/test_meshdata.py", "tests/test_nn.py"]
 S3 = "https://aiphysics-public-datasets-prod.s3.us-east-2.amazonaws.com/plate-with-hole"
 
 
-def code_b64() -> str:
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:xz") as t:
+def version() -> str:
+    h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "src", "scripts", "tests"], capture_output=True, text=True).stdout.strip()
+    return (h or "unknown") + ("-dirty" if dirty else "")
+
+
+def build_bundle(path: Path) -> str:
+    v = version()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(path, "w:xz") as t:
         for pat in INCLUDE:
             for p in sorted(Path(".").glob(pat)):
                 if "__pycache__" not in p.parts:
                     t.add(p, p.as_posix())
-    return base64.b64encode(buf.getvalue()).decode()
+        data = f"{v} built {time.strftime('%Y-%m-%d %H:%M:%S')}\n".encode()
+        info = tarfile.TarInfo("VERSION")
+        info.size = len(data)
+        t.addfile(info, io.BytesIO(data))
+    return v
 
 
 def md(text: str) -> dict:
@@ -40,16 +54,22 @@ def code(text: str) -> dict:
             "source": text.strip().splitlines(keepends=True)}
 
 
-def build(minutes: int, models: list[str]) -> dict:
+def launcher() -> dict:
     cells = [
         md("""
-# Mesh stress surrogate: Transolver vs MeshGraphNet on GPU
-Trains both general mesh models **jointly on all six NAFEMS plate-with-hole packs** with the same time budget,
-validates each pack on its own held-out cases, and saves logs + best checkpoints to Google Drive
-(`MyDrive/3d-mesh-stress-gnn/runs`) after every evaluation.
+# Mesh stress surrogate training (Colab launcher)
+This notebook never changes. The code comes from `MyDrive/3d-mesh-stress-gnn/code_bundle.tar.xz` (its git version is
+printed below and recorded in every run). Each run is saved to its own folder
+`runs/<pack>/<model>/<date-time>_<version>_seed<k>` on Drive, so nothing is overwritten.
 
-**Before running:** Runtime → Change runtime type → **T4 GPU**. Then Runtime → Run all.
+**Before running:** Runtime → Change runtime type → **T4 GPU**. Edit the settings cell if needed, then Runtime → Run all.
 Validation is on held-out *training* cases, not the AIPhysics hidden holdout.
+"""),
+        code("""
+# Settings
+MODELS = ["transolver", "mgn"]   # models to train, in order
+PACK = "all"                      # "all" = one joint model on D1-D6; or "d1" ... "d6"
+MINUTES = 90                      # wall-clock budget per model
 """),
         code("""
 # 1. GPU check
@@ -59,28 +79,20 @@ assert torch.cuda.is_available(), "No GPU: Runtime > Change runtime type > T4 GP
 print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], capture_output=True, text=True).stdout)
 """),
         code("""
-# 2. Google Drive for results (a consent pop-up appears once)
+# 2. Google Drive (a consent pop-up appears once) and the code bundle
 from google.colab import drive
 drive.mount("/content/drive")
-import os
+import os, shutil, tarfile
 DRIVE = "/content/drive/MyDrive/3d-mesh-stress-gnn"
 os.makedirs(f"{DRIVE}/runs", exist_ok=True); os.makedirs(f"{DRIVE}/data", exist_ok=True)
-"""),
-        code(f"""
-# 3. Unpack the project code (embedded in this notebook)
-import base64, io, tarfile, os
-CODE_B64 = "{code_b64()}"
-os.makedirs("/content/work", exist_ok=True)
-tarfile.open(fileobj=io.BytesIO(base64.b64decode(CODE_B64)), mode="r:xz").extractall("/content/work")
+shutil.rmtree("/content/work", ignore_errors=True); os.makedirs("/content/work")
+tarfile.open(f"{DRIVE}/code_bundle.tar.xz", "r:xz").extractall("/content/work")
 os.chdir("/content/work")
-if not os.path.exists("runs"):
-    os.symlink(f"{{DRIVE}}/runs", "runs")      # logs + checkpoints land on Drive immediately
-print(sorted(os.listdir(".")))
+os.symlink(f"{DRIVE}/runs", "runs")          # logs + checkpoints land on Drive immediately
+print("code version:", open("VERSION").read())
 """),
         code(f"""
-# 4. Training data: reuse feature caches from Drive, else download the public packs and build them (~5 min)
-%cd /content/work
-import os, shutil, subprocess
+# 3. Training data: reuse feature caches from Drive, else download the public packs and build them (~5 min)
 for i in range(1, 7):
     d = f"d{{i}}"
     os.makedirs(f"data/{{d}}", exist_ok=True)
@@ -95,8 +107,8 @@ for i in range(1, 7):
     shutil.copy(f"data/{{d}}/nn_cache.npz", cached)
 """),
         code("""
-# Live monitor helper: runs training in the background and redraws the dashboard every 30 s
-import subprocess, sys, time
+# 4. Live monitor helper: training runs in the background, dashboard redrawn every 30 s (also saved to Drive: runs/live.png)
+import sys, time
 import matplotlib.pyplot as plt
 from IPython.display import clear_output, display
 sys.path.insert(0, "/content/work")
@@ -109,7 +121,7 @@ def run_with_monitor(cmd, every=30):
     while p.poll() is None:
         time.sleep(every)
         try:
-            W.draw(fig, plt); clear_output(wait=True); display(fig)   # also saved to Drive: runs/live.png
+            W.draw(fig, plt); clear_output(wait=True); display(fig)
         except Exception as e:
             print("monitor:", e)
     W.draw(fig, plt); clear_output(wait=True); display(fig); plt.close(fig)
@@ -120,29 +132,17 @@ def run_with_monitor(cmd, every=30):
         code("""
 # 5. Tests + 1-minute smoke runs on the GPU (catch problems before the long runs)
 !python -m tests.run | tail -3
-!python -m src.nn.train --pack d1 --model transolver --smoke --out-root /content/smoke | tail -2
-!python -m src.nn.train --pack d1 --model mgn --smoke --out-root /content/smoke | tail -2
-"""),
-        code(f"""
-# 6. Joint model on all six packs: Transolver ({minutes} min budget)
-MODELS = {models!r}     # edit to re-run only one model, e.g. ["transolver"]
-if "transolver" in MODELS:
-    run_with_monitor("python -m src.nn.train --pack all --model transolver --epochs 5000 --max-minutes {minutes}")
-"""),
-        code(f"""
-# 7. Joint model on all six packs: MeshGraphNet ({minutes} min budget)
-if "mgn" in MODELS:
-    run_with_monitor("python -m src.nn.train --pack all --model mgn --epochs 5000 --max-minutes {minutes}")
+for m in MODELS:
+    !python -m src.nn.train --pack d1 --model {m} --smoke --out-root /content/smoke | tail -1
 """),
         code("""
-# 8. Summary (also saved to Drive as runs/summary.md)
+# 6. Training
+for m in MODELS:
+    run_with_monitor(f"python -m src.nn.train --pack {PACK} --model {m} --epochs 5000 --max-minutes {MINUTES}")
+"""),
+        code("""
+# 7. Summary of every run on Drive (also saved as runs/summary.md)
 !python -m scripts.compare_nn
-import json
-for m in ("transolver", "mgn"):
-    p = f"runs/all/{m}/seed0/metrics.json"
-    if os.path.exists(p):
-        r = json.load(open(p))
-        print(m, {k: round(v["overall"], 4) for k, v in r["val"]["per_pack"].items()})
 """),
     ]
     return {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T4", "provenance": []},
@@ -151,14 +151,11 @@ for m in ("transolver", "mgn"):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--minutes", type=int, default=90)
-    ap.add_argument("--models", nargs="+", default=["transolver", "mgn"])
-    ap.add_argument("--out", default="notebooks/train_colab.ipynb")
-    a = ap.parse_args()
-    out = Path(a.out)
-    out.write_text(json.dumps(build(a.minutes, a.models), separators=(",", ":")))
-    print(out, f"{out.stat().st_size / 1e3:.0f} kB")
+    v = build_bundle(Path("dist/code_bundle.tar.xz"))
+    nb = Path("notebooks/train_colab.ipynb")
+    nb.write_text(json.dumps(launcher(), indent=1))
+    print(f"bundle version {v}: dist/code_bundle.tar.xz ({Path('dist/code_bundle.tar.xz').stat().st_size / 1e3:.0f} kB); "
+          f"launcher {nb} ({nb.stat().st_size / 1e3:.0f} kB)")
 
 
 if __name__ == "__main__":

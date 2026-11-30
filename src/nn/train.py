@@ -25,6 +25,22 @@ from src.nn.data import KTN_PACKS, load_samples, split_cases
 from src.nn.models import build_model, n_params
 from src.physics import sigma_nom
 
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def code_version() -> str:
+    """Git commit of the code (VERSION file in deployed bundles, else `git rev-parse`)."""
+    v = ROOT / "VERSION"
+    if v.exists():
+        return v.read_text().split()[0]
+    try:
+        import subprocess
+        h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "src"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return (h + ("-dirty" if dirty else "")) or "unknown"
+    except OSError:
+        return "unknown"
+
 
 @dataclass
 class TrainConfig:
@@ -112,7 +128,9 @@ def main() -> None:
     torch.set_num_threads(cfg.threads or os.cpu_count() or 1)
     rng = np.random.default_rng(cfg.seed)
     packs = [f"d{i}" for i in range(1, 7)] if cfg.pack == "all" else cfg.pack.split(",")
-    out = Path(a.out_root) / cfg.pack.replace(",", "+") / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
+    version = code_version()
+    run_id = f"{time.strftime('%Y%m%d-%H%M%S')}_{version}_seed{cfg.seed}"   # unique: runs are never overwritten
+    out = Path(a.out_root) / cfg.pack.replace(",", "+") / (cfg.model + ("_smoke" if a.smoke else "")) / run_id
     out.mkdir(parents=True, exist_ok=True)
     logf = open(out / "train.log", "w", encoding="utf-8")
     (out / "epochs.csv").write_text("epoch,train_loss,lr,elapsed_s\n", encoding="utf-8")
@@ -147,7 +165,7 @@ def main() -> None:
             g["lr"] = max(lr, 1e-6)
 
     log(f"{cfg.model} on {cfg.pack}: {n_params(model):,} params, train {len(tr)} / val {len(va)} cases, "
-        f"threads {torch.get_num_threads()}, budget {cfg.max_minutes or '-'} min, torch {torch.__version__}, "
+        f"run {run_id}, threads {torch.get_num_threads()}, budget {cfg.max_minutes or '-'} min, torch {torch.__version__}, "
         f"device {cfg.device}{' (' + torch.cuda.get_device_name(0) + ', fp16 amp)' if cfg.amp else ''}")
 
     best, best_ep, hist, t0 = (-1.0, -float("inf")), 0, [], time.time()
@@ -224,7 +242,7 @@ def main() -> None:
         w.writeheader()
         w.writerows(hist)
     (out / "metrics.json").write_text(json.dumps({
-        "config": asdict(cfg), "n_params": n_params(model), "train_cases": [samples[i]["name"] for i in tr],
+        "run_id": run_id, "code_version": version, "config": asdict(cfg), "n_params": n_params(model), "train_cases": [samples[i]["name"] for i in tr],
         "val_cases": [samples[i]["name"] for i in va], "best_epoch": best_ep, "train_time_s": train_time,
         "inference_time_s_per_case": infer, "skipped_nonfinite_steps": skipped, "threads": torch.get_num_threads(), "val": agg, "val_cases_metrics": rows,
         "torch": torch.__version__}, indent=2))
