@@ -16,3 +16,5 @@ results/d?_*/loocv_preds.npz
 runs/*/*/*/model.pt
 runs/
 dist/
+validation/
+predictions/

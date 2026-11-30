@@ -57,6 +57,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src_ = ap.add_mutually_exclusive_group(required=True)
     src_.add_argument("--list-blind", action="store_true", help="list blind-test cases (never used in training/selection)")
+    src_.add_argument("--blind", help="validate on all blind-test cases of these packs, e.g. d1,d4")
     src_.add_argument("--case", help="NAFEMS case folder (<name>.vtu + case_data.yml)")
     src_.add_argument("--mesh", help=".vtu/.vtp shell mesh (needs --load-N and --thickness-mm)")
     ap.add_argument("--load-N", type=float)
@@ -70,19 +71,57 @@ def main() -> None:
         for pk, name, folder in blind_test_cases():
             print(f"{pk}  {name:18s} {folder}")
         return
+    model_path = Path(a.model or latest_model())
+    model, ck = load_model(model_path)
+    if a.blind:
+        packs_ = a.blind.split(",")
+        rows = []
+        for pk, name, folder in blind_test_cases():
+            if pk in packs_:
+                rows.append(predict_case(Path(folder), None, a, model, ck, model_path))
+        write_summary(Path(a.out), rows, model_path)
+        return
+    rep = predict_case(Path(a.case) if a.case else None, Path(a.mesh) if a.mesh else None, a, model, ck, model_path)
+    if rep is None:
+        ap.error("load and thickness unknown: pass --load-N and --thickness-mm")
+
+
+def write_summary(out: Path, rows: list[dict], model_path: Path) -> None:
+    """Table of all validation cases (validation/<run>/summary.md + summary.json)."""
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.json").write_text(json.dumps(rows, indent=2))
+    lines = [f"# Blind validation of `{model_path}`", "",
+             "Cases never used for training or model selection (mesh-grouped split, data/splits.json).", "",
+             "| case | nodes | load N | FEA peak MPa | predicted peak MPa | peak error % | field R² | MAE MPa | mesh status | warnings |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['case']} | {r['nodes']:,} | {r['load_N']:g} | {r.get('fea_peak_S1_MPa', float('nan')):.2f} | "
+                     f"{r['predicted_peak_S1_MPa']:.2f} | {r.get('peak_error_pct', float('nan')):+.2f} | "
+                     f"{r.get('field_R2', float('nan')):.4f} | {r.get('MAE_MPa', float('nan')):.2f} | {r['mesh_status']} | "
+                     f"{len(r['warnings'])} |")
+    if rows:
+        r2 = [r["field_R2"] for r in rows if "field_R2" in r]
+        pe = [abs(r["peak_error_pct"]) for r in rows if "peak_error_pct" in r]
+        lines += ["", f"**Mean field R² {np.mean(r2):.4f}, mean |peak error| {np.mean(pe):.2f} % over {len(rows)} blind cases.**"]
+    lines += ["", "Each case folder holds model.fem + results.hwascii (HyperView), prediction.vtu and report.md."]
+    (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, model_path: Path) -> dict | None:
+    """Predict one mesh, write HyperView/ParaView files and a report; returns the report dict."""
     meta: dict = {}
-    if a.case:
-        case_dir = Path(a.case)
+    if case_dir is not None:
         meta = read_yml_scalars(case_dir / "case_data.yml")
         mesh_path = case_dir / f"{meta.get('nafems_case', '')}.vtu"
         mesh_path = mesh_path if mesh_path.exists() else next(case_dir.glob("*.vtu"))
         name = case_dir.name
     else:
-        mesh_path, name = Path(a.mesh), Path(a.mesh).stem
+        mesh_path, name = mesh, mesh.stem
     load_N = a.load_N if a.load_N is not None else meta.get("F_N")
     t_mm = a.thickness_mm if a.thickness_mm is not None else meta.get("t_mm")
     if load_N is None or t_mm is None:
-        ap.error("load and thickness unknown: pass --load-N and --thickness-mm")
+        return None
 
     m = read_vtk_xml(mesh_path)
     pts, tris = m["points"], triangulate(m["connectivity"], m["offsets"], m["types"])
@@ -90,8 +129,6 @@ def main() -> None:
     sample = tension_sample(name, pts, tris, load_N, t_mm, AXES[a.load_axis])
     feats = build_features(sample)
 
-    model_path = Path(a.model or latest_model())
-    model, ck = load_model(model_path)
     cfg = ck["config"]
     t0 = time.time()
     with torch.no_grad():
@@ -156,6 +193,9 @@ def main() -> None:
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(f"\nfiles in {out_dir}")
+    return {"case": name, **report}
+
+
 
 
 if __name__ == "__main__":
