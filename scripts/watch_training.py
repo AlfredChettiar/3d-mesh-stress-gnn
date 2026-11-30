@@ -20,7 +20,7 @@ REFRESH_S = 15
 
 
 def runs() -> list[Path]:
-    return sorted((p for p in Path("runs").glob("d?/*/seed*/train.log") if "smoke" not in str(p)),
+    return sorted((p for p in Path("runs").glob("*/*/seed*/train.log") if "smoke" not in str(p)),
                   key=lambda p: p.stat().st_mtime)
 
 

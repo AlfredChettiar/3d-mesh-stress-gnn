@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main() -> None:
     rows = []
-    for m in sorted(Path("runs").glob("d?/*/seed*/metrics.json")):
+    for m in sorted(Path("runs").glob("*/*/seed*/metrics.json")):
         if "smoke" in m.parts[-3]:
             continue
         r = json.loads(m.read_text())

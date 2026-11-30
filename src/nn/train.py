@@ -59,21 +59,27 @@ def predict_s1(model: torch.nn.Module, t: dict, sigma_ref: float, mean: float, s
     return (out * std + mean) * sigma_ref
 
 
-def evaluate(model, samples, tens, idx, pack, mean, std) -> tuple[dict, list[dict]]:
+def evaluate(model, samples, tens, idx, mean, std) -> tuple[dict, list[dict]]:
+    """Site metrics per validation case; with several packs, 'overall' etc. are the mean of per-pack scores."""
     rows = []
     for i in idx:
         s = samples[i]
         p = predict_s1(model, tens[i], s["sigma_ref"], mean, std)
         peak = float(p.max())
-        ktn = peak / sigma_nom(s["params"]) if pack in KTN_PACKS else None
-        r = case_metrics(p, s["s1"].astype(np.float64), peak, s["peak"], ktn, s["ktn"] if pack in KTN_PACKS else None)
-        rows.append({"case": s["name"], **r})
-    return aggregate(rows), rows
+        has_ktn = s["pack"] in KTN_PACKS
+        ktn = peak / sigma_nom(s["params"]) if has_ktn else None
+        r = case_metrics(p, s["s1"].astype(np.float64), peak, s["peak"], ktn, s["ktn"] if has_ktn else None)
+        rows.append({"pack": s["pack"], "case": s["name"], **r})
+    packs = sorted({r["pack"] for r in rows})
+    per = {pk: aggregate([r for r in rows if r["pack"] == pk]) for pk in packs}
+    agg = {k: float(np.mean([per[pk][k] for pk in packs])) for k in per[packs[0]]}
+    agg["per_pack"] = per
+    return agg, rows
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pack", required=True)
+    ap.add_argument("--pack", required=True, help="d1..d6, a comma list (d1,d2) or 'all' for one joint model")
     ap.add_argument("--model", required=True, choices=["transolver", "mgn"])
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--seed", type=int, default=0)
@@ -98,7 +104,8 @@ def main() -> None:
     torch.manual_seed(cfg.seed)
     torch.set_num_threads(cfg.threads or os.cpu_count() or 1)
     rng = np.random.default_rng(cfg.seed)
-    out = Path("runs") / cfg.pack / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
+    packs = [f"d{i}" for i in range(1, 7)] if cfg.pack == "all" else cfg.pack.split(",")
+    out = Path("runs") / cfg.pack.replace(",", "+") / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
     out.mkdir(parents=True, exist_ok=True)
     logf = open(out / "train.log", "w", encoding="utf-8")
     (out / "epochs.csv").write_text("epoch,train_loss,lr,elapsed_s\n", encoding="utf-8")
@@ -108,8 +115,13 @@ def main() -> None:
         logf.write(msg + "\n")
         logf.flush()
 
-    samples = load_samples(cfg.pack)
-    tr, va = split_cases(samples, cfg.val_frac, seed=0)      # split fixed per pack, shared by all models
+    samples, tr, va = [], [], []
+    for pk in packs:                                         # split fixed per pack, shared by all models
+        ss = [{**s, "pack": pk} for s in load_samples(pk)]
+        t_, v_ = split_cases(ss, cfg.val_frac, seed=0)
+        tr += [len(samples) + i for i in t_]
+        va += [len(samples) + i for i in v_]
+        samples += ss
     if a.smoke:
         tr = tr[:3]
     ys = np.concatenate([samples[i]["s1"] / samples[i]["sigma_ref"] for i in tr])
@@ -158,7 +170,7 @@ def main() -> None:
             ef.write(f"{ep},{np.mean(losses):.6f},{opt.param_groups[0]['lr']:.3e},{time.time() - t0:.1f}\n")
         if ep % cfg.eval_every == 0 or ep == cfg.epochs or out_of_time or time.time() - last_eval > 300:
             last_eval = time.time()
-            agg, _ = evaluate(model, samples, tens, va, cfg.pack, mean, std)
+            agg, _ = evaluate(model, samples, tens, va, mean, std)
             hist.append({"epoch": ep, "train_loss": float(np.mean(losses)), **{k: agg[k] for k in ("overall", "global", "field")},
                          "elapsed_s": time.time() - t0})
             flag = ""
@@ -169,6 +181,8 @@ def main() -> None:
                             "in_dim": samples[0]["x"].shape[1]}, out / "model.pt")
             log(f"ep {ep:4d} loss {np.mean(losses):.4f} val overall {agg['overall']:.4f} "
                 f"global {agg['global']:.4f} field {agg['field']:.4f} [{time.time() - t0:.0f}s]{flag}")
+            if len(packs) > 1:
+                log("        per pack overall: " + "  ".join(f"{k} {v['overall']:.3f}" for k, v in agg["per_pack"].items()))
             if ep - best_ep >= cfg.patience:
                 log(f"early stop at epoch {ep} (best {best_ep})")
                 stop = True
@@ -180,7 +194,7 @@ def main() -> None:
     ck = torch.load(out / "model.pt", weights_only=False)
     model.load_state_dict(ck["state"])
     t1 = time.time()
-    agg, rows = evaluate(model, samples, tens, va, cfg.pack, mean, std)
+    agg, rows = evaluate(model, samples, tens, va, mean, std)
     infer = (time.time() - t1) / max(1, len(va))
     with open(out / "history.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(hist[0]))
