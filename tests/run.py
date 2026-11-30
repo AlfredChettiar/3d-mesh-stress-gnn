@@ -25,6 +25,12 @@ def main() -> int:
     fake = types.ModuleType("pytest")
     fake.skip = lambda msg="": (_ for _ in ()).throw(_Skip(msg))
     fake.fixture = lambda *a, **k: (lambda f: f) if not a or not callable(a[0]) else a[0]
+    def _importorskip(name):
+        try:
+            return importlib.import_module(name)
+        except ImportError:
+            raise _Skip(f"{name} not installed")
+    fake.importorskip = _importorskip
     sys.modules.setdefault("pytest", fake)
     conf = importlib.import_module("tests.conftest")
     fixtures = {"d1_cases": conf.d1_cases}
@@ -32,7 +38,11 @@ def main() -> int:
     fails = 0
     t0 = time.time()
     for path in sorted(Path("tests").glob("test_*.py")):
-        mod = importlib.import_module(f"tests.{path.stem}")
+        try:
+            mod = importlib.import_module(f"tests.{path.stem}")
+        except _Skip as e:
+            print(f"SKIP {path.stem} ({e})")
+            continue
         local = {n: f for n, f in vars(mod).items() if callable(f) and n in ("model",)}
         for name, fn in vars(mod).items():
             if not name.startswith("test_"):
