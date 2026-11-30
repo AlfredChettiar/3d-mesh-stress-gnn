@@ -42,20 +42,23 @@ class TrainConfig:
     val_frac: float = 0.2
     threads: int = 0
     max_minutes: float = 0.0        # wall-clock training budget (0 = epochs/patience only)
+    device: str = "cpu"
+    amp: bool = False               # fp16 mixed precision (CUDA only)
     model_kw: dict = field(default_factory=dict)
 
 
-def to_torch(s: dict, mean: float, std: float) -> dict:
+def to_torch(s: dict, mean: float, std: float, device: str = "cpu") -> dict:
     y = s["s1"] / s["sigma_ref"]
-    return {"x": torch.from_numpy(s["x"]), "e": torch.from_numpy(s["edges"]),
-            "ea": torch.from_numpy(s["edge_attr"]), "y": torch.from_numpy(((y - mean) / std).astype(np.float32))}
+    return {"x": torch.from_numpy(s["x"]).to(device), "e": torch.from_numpy(s["edges"]).to(device),
+            "ea": torch.from_numpy(s["edge_attr"]).to(device),
+            "y": torch.from_numpy(((y - mean) / std).astype(np.float32)).to(device)}
 
 
 @torch.no_grad()
 def predict_s1(model: torch.nn.Module, t: dict, sigma_ref: float, mean: float, std: float) -> np.ndarray:
     """Full-mesh prediction of max principal stress in MPa."""
     model.eval()
-    out = model(t["x"], t["e"], t["ea"])[:, 0].double().numpy()
+    out = model(t["x"], t["e"], t["ea"])[:, 0].double().cpu().numpy()
     return (out * std + mean) * sigma_ref
 
 
@@ -87,11 +90,15 @@ def main() -> None:
     ap.add_argument("--subsample", type=int)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=0.0, help="wall-clock budget; same for every model")
+    ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
+    ap.add_argument("--no-amp", action="store_true", help="disable fp16 mixed precision on CUDA")
+    ap.add_argument("--out-root", default="runs")
     ap.add_argument("--model-kw", default="{}", help='JSON, e.g. {"width": 128, "layers": 6}')
     ap.add_argument("--smoke", action="store_true", help="tiny run to check the pipeline")
     a = ap.parse_args()
+    dev = ("cuda" if torch.cuda.is_available() else "cpu") if a.device == "auto" else a.device
     cfg = TrainConfig(pack=a.pack, model=a.model, seed=a.seed, threads=a.threads, max_minutes=a.max_minutes,
-                      model_kw=json.loads(a.model_kw))
+                      device=dev, amp=(dev == "cuda" and not a.no_amp), model_kw=json.loads(a.model_kw))
     if a.model == "mgn":
         cfg.epochs, cfg.eval_every, cfg.patience = 150, 5, 40
     for k in ("epochs", "lr", "subsample"):
@@ -105,7 +112,7 @@ def main() -> None:
     torch.set_num_threads(cfg.threads or os.cpu_count() or 1)
     rng = np.random.default_rng(cfg.seed)
     packs = [f"d{i}" for i in range(1, 7)] if cfg.pack == "all" else cfg.pack.split(",")
-    out = Path("runs") / cfg.pack.replace(",", "+") / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
+    out = Path(a.out_root) / cfg.pack.replace(",", "+") / (cfg.model + ("_smoke" if a.smoke else "")) / f"seed{cfg.seed}"
     out.mkdir(parents=True, exist_ok=True)
     logf = open(out / "train.log", "w", encoding="utf-8")
     (out / "epochs.csv").write_text("epoch,train_loss,lr,elapsed_s\n", encoding="utf-8")
@@ -126,8 +133,9 @@ def main() -> None:
         tr = tr[:3]
     ys = np.concatenate([samples[i]["s1"] / samples[i]["sigma_ref"] for i in tr])
     mean, std = float(ys.mean()), float(ys.std())
-    tens = [to_torch(s, mean, std) for s in samples]
-    model = build_model(cfg.model, samples[0]["x"].shape[1], **cfg.model_kw)
+    tens = [to_torch(s, mean, std, cfg.device) for s in samples]
+    model = build_model(cfg.model, samples[0]["x"].shape[1], **cfg.model_kw).to(cfg.device)
+    scaler = torch.amp.GradScaler("cuda", enabled=cfg.amp)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     budget = cfg.max_minutes * 60.0
 
@@ -139,7 +147,8 @@ def main() -> None:
             g["lr"] = max(lr, 1e-6)
 
     log(f"{cfg.model} on {cfg.pack}: {n_params(model):,} params, train {len(tr)} / val {len(va)} cases, "
-        f"threads {torch.get_num_threads()}, budget {cfg.max_minutes or '-'} min, torch {torch.__version__}")
+        f"threads {torch.get_num_threads()}, budget {cfg.max_minutes or '-'} min, torch {torch.__version__}, "
+        f"device {cfg.device}{' (' + torch.cuda.get_device_name(0) + ', fp16 amp)' if cfg.amp else ''}")
 
     best, best_ep, hist, t0 = (-1.0, -float("inf")), 0, [], time.time()
     last_eval, steps, stop = t0, 0, False
@@ -151,19 +160,23 @@ def main() -> None:
             set_lr(max(steps / (cfg.epochs * len(tr)), (time.time() - t0) / budget if budget else 0.0))
             t = tens[i]
             y = t["y"]
-            if cfg.model == "transolver" and len(y) > cfg.subsample:
-                top = torch.topk(y, max(1, len(y) // 50)).indices.numpy()
-                idx = np.unique(np.concatenate([top, rng.choice(len(y), cfg.subsample - len(top), replace=False)]))
-                idx_t = torch.from_numpy(idx)
-                pred, y = model(t["x"][idx_t])[:, 0], y[idx_t]
-            else:
-                pred = model(t["x"], t["e"], t["ea"])[:, 0]
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=cfg.amp):
+                if cfg.model == "transolver" and len(y) > cfg.subsample:
+                    top = torch.topk(y, max(1, len(y) // 50)).indices.cpu().numpy()
+                    idx = np.unique(np.concatenate([top, rng.choice(len(y), cfg.subsample - len(top), replace=False)]))
+                    idx_t = torch.from_numpy(idx).to(cfg.device)
+                    pred, y = model(t["x"][idx_t])[:, 0], y[idx_t]
+                else:
+                    pred = model(t["x"], t["e"], t["ea"])[:, 0]
+            pred = pred.float()
             w = 1.0 + cfg.peak_weight * (y >= torch.quantile(y, 0.95)).float()
             loss = (w * (pred - y) ** 2).mean()
             opt.zero_grad()
-            loss.backward()
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
             losses.append(loss.item())
         out_of_time = budget > 0 and time.time() - t0 >= budget
         with open(out / "epochs.csv", "a", encoding="utf-8") as ef:
@@ -191,7 +204,7 @@ def main() -> None:
                 log(f"time budget reached at epoch {ep}")
             break
     train_time = time.time() - t0
-    ck = torch.load(out / "model.pt", weights_only=False)
+    ck = torch.load(out / "model.pt", weights_only=False, map_location=cfg.device)
     model.load_state_dict(ck["state"])
     t1 = time.time()
     agg, rows = evaluate(model, samples, tens, va, mean, std)
