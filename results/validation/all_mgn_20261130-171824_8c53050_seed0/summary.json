@@ -1,0 +1,1054 @@
+[
+  {
+    "case": "case16_Train17",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case16_Train17\\Train17.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5162005424499512,
+    "predicted_peak_S1_MPa": 333.7784885169185,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 317.9171447753906,
+    "field_R2": 0.9948195368925081,
+    "MAE_MPa": 3.0008115924006438,
+    "RMSE_MPa": 4.121757899858115,
+    "peak_error_pct": 4.989143870404968,
+    "peak_accuracy": 0.9501085612959503
+  },
+  {
+    "case": "case17_Train18",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case17_Train18\\Train18.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5617866516113281,
+    "predicted_peak_S1_MPa": 434.48110664298275,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 380.9468994140625,
+    "field_R2": 0.9891180912785148,
+    "MAE_MPa": 5.045732374968363,
+    "RMSE_MPa": 7.596754937697769,
+    "peak_error_pct": 14.05293160575966,
+    "peak_accuracy": 0.8594706839424033
+  },
+  {
+    "case": "case18_Train19",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case18_Train19\\Train19.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.6235017776489258,
+    "predicted_peak_S1_MPa": 566.4155363895816,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 484.05474853515625,
+    "field_R2": 0.9820690023072866,
+    "MAE_MPa": 7.644758640319164,
+    "RMSE_MPa": 12.29436360557193,
+    "peak_error_pct": 17.014767049319335,
+    "peak_accuracy": 0.8298523295068067
+  },
+  {
+    "case": "case11_Train22",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case11_Train22\\Train22.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 100000.0,
+    "thickness_mm": 2.0,
+    "inference_s": 0.5995893478393555,
+    "predicted_peak_S1_MPa": 843.0722223585434,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 794.7929077148438,
+    "field_R2": 0.994174494668236,
+    "MAE_MPa": 7.879493636280506,
+    "RMSE_MPa": 10.927101972680992,
+    "peak_error_pct": 6.074452121435051,
+    "peak_accuracy": 0.9392554787856495
+  },
+  {
+    "case": "case13_Train24",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case13_Train24\\Train24.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 100000.0,
+    "thickness_mm": 7.5,
+    "inference_s": 0.5338728427886963,
+    "predicted_peak_S1_MPa": 287.10224093689095,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 253.96461486816406,
+    "field_R2": 0.9903464932145694,
+    "MAE_MPa": 3.219933413068791,
+    "RMSE_MPa": 4.770093274098573,
+    "peak_error_pct": 13.048127230610062,
+    "peak_accuracy": 0.8695187276938994
+  },
+  {
+    "case": "case14_Train25",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case14_Train25\\Train25.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 100000.0,
+    "thickness_mm": 10.0,
+    "inference_s": 0.5341634750366211,
+    "predicted_peak_S1_MPa": 278.5571467992668,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 242.02737426757812,
+    "field_R2": 0.9852986702104617,
+    "MAE_MPa": 3.6064594171381748,
+    "RMSE_MPa": 5.566114555613689,
+    "peak_error_pct": 15.093240028007097,
+    "peak_accuracy": 0.8490675997199291
+  },
+  {
+    "case": "case11_Train32",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case11_Train32\\Train32.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 97652,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.329160451889038,
+    "predicted_peak_S1_MPa": 69.97771550179618,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 65.7597427368164,
+    "field_R2": 0.956546443924334,
+    "MAE_MPa": 1.1295971499096773,
+    "RMSE_MPa": 1.4704193678939377,
+    "peak_error_pct": 6.414217254256824,
+    "peak_accuracy": 0.9358578274574317
+  },
+  {
+    "case": "case14_Train35",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case14_Train35\\Train35.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 56824,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.350562572479248,
+    "predicted_peak_S1_MPa": 58.42662755656341,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 58.139060974121094,
+    "field_R2": 0.9218336582399016,
+    "MAE_MPa": 1.0666101425802919,
+    "RMSE_MPa": 1.936256648679469,
+    "peak_error_pct": 0.4946185535578541,
+    "peak_accuracy": 0.9950538144644214
+  },
+  {
+    "case": "case17_Train38",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case17_Train38\\Train38.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 40032,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.9131186008453369,
+    "predicted_peak_S1_MPa": 217.94008197709744,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 204.05311584472656,
+    "field_R2": 0.9850938660203012,
+    "MAE_MPa": 3.522270286024602,
+    "RMSE_MPa": 4.523041240959413,
+    "peak_error_pct": 6.805564362436938,
+    "peak_accuracy": 0.9319443563756307
+  },
+  {
+    "case": "case18_Train39",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case18_Train39\\Train39.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 13408,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.3059408664703369,
+    "predicted_peak_S1_MPa": 334.1615110894746,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "nodes = 1.341e+04 is outside the training range 2.233e+04 - 1.34e+05"
+    ],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 699.3829345703125,
+    "field_R2": 0.6501454822798514,
+    "MAE_MPa": 61.6138268109341,
+    "RMSE_MPa": 93.68751353490245,
+    "peak_error_pct": -52.22052261043844,
+    "peak_accuracy": 0.47779477389561564
+  },
+  {
+    "case": "case7_Train316",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case7_Train316\\Train316.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 23528,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5219323635101318,
+    "predicted_peak_S1_MPa": 138.4917625074301,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 116.44795989990234,
+    "field_R2": 0.9581601758401529,
+    "MAE_MPa": 4.483143034320923,
+    "RMSE_MPa": 6.092002255310205,
+    "peak_error_pct": 18.930175012491787,
+    "peak_accuracy": 0.8106982498750821
+  },
+  {
+    "case": "case10_Train419",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case10_Train419\\Train419.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 94700.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.6330313682556152,
+    "predicted_peak_S1_MPa": 536.3955129609337,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 458.39984130859375,
+    "field_R2": 0.9820690018865414,
+    "MAE_MPa": 7.239586466241683,
+    "RMSE_MPa": 11.64276246303426,
+    "peak_error_pct": 17.014768467128125,
+    "peak_accuracy": 0.8298523153287187
+  },
+  {
+    "case": "case16_Train47",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case16_Train47\\Train47.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 84200.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5940523147583008,
+    "predicted_peak_S1_MPa": 281.0414873312454,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 267.6862487792969,
+    "field_R2": 0.9948195369367535,
+    "MAE_MPa": 2.526683321959642,
+    "RMSE_MPa": 3.4705201314298204,
+    "peak_error_pct": 4.98913881936449,
+    "peak_accuracy": 0.9501086118063551
+  },
+  {
+    "case": "case17_Train48",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case17_Train48\\Train48.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 10500.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5755550861358643,
+    "predicted_peak_S1_MPa": 45.62051619751318,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 39.999427795410156,
+    "field_R2": 0.9891180913165677,
+    "MAE_MPa": 0.529801897505424,
+    "RMSE_MPa": 0.7976592668454061,
+    "peak_error_pct": 14.05292203391978,
+    "peak_accuracy": 0.8594707796608022
+  },
+  {
+    "case": "case18_Train49",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case18_Train49\\Train49.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 57900.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.6287291049957275,
+    "predicted_peak_S1_MPa": 327.95459556956774,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 280.2677001953125,
+    "field_R2": 0.9820690023032262,
+    "MAE_MPa": 4.426315259573308,
+    "RMSE_MPa": 7.118436531329737,
+    "peak_error_pct": 17.01476671804253,
+    "peak_accuracy": 0.8298523328195747
+  },
+  {
+    "case": "case8_Train417",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case8_Train417\\Train417.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 63200.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.6043014526367188,
+    "predicted_peak_S1_MPa": 210.9480047426925,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 200.92364501953125,
+    "field_R2": 0.9948195367107483,
+    "MAE_MPa": 1.8965129496627962,
+    "RMSE_MPa": 2.6049510344702855,
+    "peak_error_pct": 4.989138895119486,
+    "peak_accuracy": 0.9501086110488052
+  },
+  {
+    "case": "case9_Train418",
+    "mesh": "train\\plate-with-hole-nafems-d4-train-v1\\cases\\case9_Train418\\Train418.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 31600.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.5806992053985596,
+    "predicted_peak_S1_MPa": 137.29602969918253,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 120.37922668457031,
+    "field_R2": 0.9891180915016685,
+    "MAE_MPa": 1.5944514212672283,
+    "RMSE_MPa": 2.4005745352770433,
+    "peak_error_pct": 14.052925476036918,
+    "peak_accuracy": 0.8594707452396309
+  },
+  {
+    "case": "case12_Train54",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case12_Train54\\Train54.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 31822,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.7086482048034668,
+    "predicted_peak_S1_MPa": 202.23624432028944,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 197.94398498535156,
+    "field_R2": 0.9753904830812321,
+    "MAE_MPa": 3.0692172122379615,
+    "RMSE_MPa": 4.93078978381889,
+    "peak_error_pct": 2.16842120019738,
+    "peak_accuracy": 0.9783157879980262
+  },
+  {
+    "case": "case16_Train58",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case16_Train58\\Train58.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 36944,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.8427488803863525,
+    "predicted_peak_S1_MPa": 236.03910691724369,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 245.95347595214844,
+    "field_R2": 0.9839744378119867,
+    "MAE_MPa": 3.8683052438603944,
+    "RMSE_MPa": 6.043301678956627,
+    "peak_error_pct": -4.030993665173345,
+    "peak_accuracy": 0.9596900633482666
+  },
+  {
+    "case": "case2_Train512",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case2_Train512\\Train512.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 40772,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.9105844497680664,
+    "predicted_peak_S1_MPa": 375.43149547841494,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 348.1449890136719,
+    "field_R2": 0.9915679635676559,
+    "MAE_MPa": 4.972214935701831,
+    "RMSE_MPa": 6.747384638192379,
+    "peak_error_pct": 7.837684679032249,
+    "peak_accuracy": 0.9216231532096775
+  },
+  {
+    "case": "case1_Train610",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case1_Train610\\Train610.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 56344,
+    "load_N": 30000.0,
+    "thickness_mm": 14.0,
+    "inference_s": 1.2811026573181152,
+    "predicted_peak_S1_MPa": 6.9909751884364075,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 6.790123462677002,
+    "field_R2": 0.9222015315246287,
+    "MAE_MPa": 0.16284373864006588,
+    "RMSE_MPa": 0.2964831880746808,
+    "peak_error_pct": 2.9579981404376396,
+    "peak_accuracy": 0.9704200185956237
+  },
+  {
+    "case": "case28_Train635",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case28_Train635\\Train635.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 90976,
+    "load_N": 80000.0,
+    "thickness_mm": 11.0,
+    "inference_s": 2.119544267654419,
+    "predicted_peak_S1_MPa": 23.846254757080338,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 22.88393211364746,
+    "field_R2": 0.9907822208596584,
+    "MAE_MPa": 0.26385338957431104,
+    "RMSE_MPa": 0.3936603708293114,
+    "peak_error_pct": 4.2052329060134275,
+    "peak_accuracy": 0.9579476709398658
+  },
+  {
+    "case": "case31_Train638",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case31_Train638\\Train638.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 64166,
+    "load_N": 76363.64,
+    "thickness_mm": 2.0,
+    "inference_s": 1.6681125164031982,
+    "predicted_peak_S1_MPa": 153.3097620731718,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 145.6284637451172,
+    "field_R2": 0.9649257861692165,
+    "MAE_MPa": 2.696325048255614,
+    "RMSE_MPa": 4.830579434928694,
+    "peak_error_pct": 5.274585840236999,
+    "peak_accuracy": 0.94725414159763
+  },
+  {
+    "case": "case37_Train645",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case37_Train645\\Train645.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 39924,
+    "load_N": 62727.27,
+    "thickness_mm": 16.0,
+    "inference_s": 0.9001278877258301,
+    "predicted_peak_S1_MPa": 66.98055273334124,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 71.07865142822266,
+    "field_R2": 0.9776177745258274,
+    "MAE_MPa": 1.5015491292827288,
+    "RMSE_MPa": 2.178788181974831,
+    "peak_error_pct": -5.765583072464167,
+    "peak_accuracy": 0.9423441692753584
+  },
+  {
+    "case": "case39_Train648",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case39_Train648\\Train648.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 38704,
+    "load_N": 61818.18,
+    "thickness_mm": 19.0,
+    "inference_s": 0.8835084438323975,
+    "predicted_peak_S1_MPa": 29.81670505537572,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 29.242216110229492,
+    "field_R2": 0.968798053410793,
+    "MAE_MPa": 0.3261366386628783,
+    "RMSE_MPa": 0.5915654905256915,
+    "peak_error_pct": 1.9645875777016133,
+    "peak_accuracy": 0.9803541242229838
+  },
+  {
+    "case": "case44_Train656",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case44_Train656\\Train656.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 120984,
+    "load_N": 43636.36,
+    "thickness_mm": 19.0,
+    "inference_s": 2.909080982208252,
+    "predicted_peak_S1_MPa": 11.608857609086716,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 11.673968315124512,
+    "field_R2": 0.979012295051428,
+    "MAE_MPa": 0.2084263192638176,
+    "RMSE_MPa": 0.2849082149530975,
+    "peak_error_pct": -0.5577426996562955,
+    "peak_accuracy": 0.9944225730034371
+  },
+  {
+    "case": "case53_Train666",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case53_Train666\\Train666.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 73580,
+    "load_N": 45454.55,
+    "thickness_mm": 12.0,
+    "inference_s": 1.840561866760254,
+    "predicted_peak_S1_MPa": 13.109722684643396,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 12.619423866271973,
+    "field_R2": 0.9843401223654427,
+    "MAE_MPa": 0.18348038136772232,
+    "RMSE_MPa": 0.27941472377794085,
+    "peak_error_pct": 3.88527102003324,
+    "peak_accuracy": 0.9611472897996676
+  },
+  {
+    "case": "case67_Train683",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case67_Train683\\Train683.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 91068,
+    "load_N": 22727.27,
+    "thickness_mm": 9.0,
+    "inference_s": 2.1183011531829834,
+    "predicted_peak_S1_MPa": 8.459763368382085,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 8.430351257324219,
+    "field_R2": 0.9798952203515151,
+    "MAE_MPa": 0.11179228944277783,
+    "RMSE_MPa": 0.18192134818738506,
+    "peak_error_pct": 0.3488835774465837,
+    "peak_accuracy": 0.9965111642255342
+  },
+  {
+    "case": "case73_Train689",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case73_Train689\\Train689.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 33848,
+    "load_N": 64545.45,
+    "thickness_mm": 13.0,
+    "inference_s": 0.8232011795043945,
+    "predicted_peak_S1_MPa": 61.622181609288305,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 61.28293991088867,
+    "field_R2": 0.9956509513157236,
+    "MAE_MPa": 0.6164194308968136,
+    "RMSE_MPa": 0.7898156611234913,
+    "peak_error_pct": 0.5535662924998751,
+    "peak_accuracy": 0.9944643370750013
+  },
+  {
+    "case": "case9_Train617",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case9_Train617\\Train617.vtu",
+    "model": "runs\\all\\mgn\\20261130-171824_8c53050_seed0\\model.pt",
+    "model_type": "mgn",
+    "trained_on": "all",
+    "nodes": 74512,
+    "load_N": 51818.18,
+    "thickness_mm": 18.0,
+    "inference_s": 1.7241270542144775,
+    "predicted_peak_S1_MPa": 12.15740963427067,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "fea_peak_S1_MPa": 11.982090950012207,
+    "field_R2": 0.9884407789984975,
+    "MAE_MPa": 0.16684202334607912,
+    "RMSE_MPa": 0.23113524264871732,
+    "peak_error_pct": 1.463172704913274,
+    "peak_accuracy": 0.9853682729508673
+  }
+]
