@@ -11,6 +11,7 @@ Units: mm, N, MPa.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import time
 from pathlib import Path
@@ -41,7 +42,8 @@ def load_model(path: Path) -> tuple[torch.nn.Module, dict]:
     return m.eval(), ck
 
 
-def training_ranges(run_dir: Path, packs: list[str]) -> dict:
+@functools.lru_cache(maxsize=4)
+def training_ranges(run_dir: Path, packs: tuple[str, ...]) -> dict:
     """Input ranges seen in training (thickness, plate size, node count) for the out-of-range check."""
     mfile = run_dir / "metrics.json"
     names = set(json.loads(mfile.read_text())["train_cases"]) if mfile.exists() else None
@@ -137,7 +139,7 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
     infer_s = time.time() - t0
 
     packs = [f"d{i}" for i in range(1, 7)] if cfg["pack"] == "all" else cfg["pack"].split(",")
-    rng = training_ranges(model_path.parent, packs)
+    rng = training_ranges(model_path.parent, tuple(packs))     # cached: loaded once per run
     lref = float(np.linalg.norm(np.ptp(pts, axis=0)))
     checks = {"thickness_mm": t_mm, "plate_diag_mm": lref, "nodes": len(pts)}
     warnings = [f"{k} = {v:.4g} is outside the training range {rng[k][0]:.4g} - {rng[k][1]:.4g}"
