@@ -18,3 +18,6 @@ runs/
 dist/
 validation/
 predictions/
+results/*/model.npz
+results/*/loocv_preds.npz
+results/*/figs/contact_sheet.png

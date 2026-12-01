@@ -1,0 +1,95 @@
+{
+  "config": {
+    "pack": "d1",
+    "model": "transolver",
+    "epochs": 2,
+    "seed": 0,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "subsample": 2000,
+    "peak_weight": 4.0,
+    "eval_every": 1,
+    "patience": 80,
+    "val_frac": 0.2,
+    "threads": 0,
+    "model_kw": {
+      "width": 32,
+      "layers": 2,
+      "slices": 8,
+      "heads": 4
+    }
+  },
+  "n_params": 18457,
+  "train_cases": [
+    "case0_Train11",
+    "case10_Train119",
+    "case11_Train12"
+  ],
+  "val_cases": [
+    "case14_Train15",
+    "case18_Train19",
+    "case2_Train111",
+    "case4_Train113"
+  ],
+  "best_epoch": 1,
+  "train_time_s": 0.416428804397583,
+  "inference_time_s_per_case": 0.032617807388305664,
+  "threads": 12,
+  "val": {
+    "global": 0.6850707375400238,
+    "field": 0.0,
+    "overall": 0.0,
+    "mae": 82.37928096129836,
+    "rmse": 92.18819991202956,
+    "ae_in_peak": 112.7426383635452,
+    "worst_r2": 0.0,
+    "worst_acc_peak": 0.3609229043406743
+  },
+  "val_cases_metrics": [
+    {
+      "case": "case14_Train15",
+      "r2": 0.0,
+      "mae": 79.11353475204429,
+      "rmse": 86.99177145268835,
+      "me": 72.66370457728397,
+      "ae_in_peak": 72.19218518826648,
+      "ae_at_peak": 80.90168071256872,
+      "acc_peak": 0.7073320657075819,
+      "acc_ktn": 0.7073320937480017
+    },
+    {
+      "case": "case18_Train19",
+      "r2": 0.0,
+      "mae": 90.26289550397009,
+      "rmse": 105.87829825031099,
+      "me": 53.20217139229831,
+      "ae_in_peak": 309.34832035140244,
+      "ae_at_peak": 318.8243267511631,
+      "acc_peak": 0.3609229043406743,
+      "acc_ktn": 0.36092236623436447
+    },
+    {
+      "case": "case2_Train111",
+      "r2": 0.0,
+      "mae": 80.40611286386628,
+      "rmse": 87.21832196923538,
+      "me": 79.1583620787608,
+      "ae_in_peak": 24.67407723494881,
+      "ae_at_peak": 32.108469884651015,
+      "acc_peak": 0.8760984542464453,
+      "acc_ktn": 0.8760982028552102
+    },
+    {
+      "case": "case4_Train113",
+      "r2": 0.0,
+      "mae": 79.73458072531282,
+      "rmse": 88.66440797588352,
+      "me": 75.48782547241244,
+      "ae_in_peak": 44.75597067956306,
+      "ae_at_peak": 51.881408060669855,
+      "acc_peak": 0.7959301773391654,
+      "acc_ktn": 0.7959296358487473
+    }
+  ],
+  "torch": "2.15.0+cpu"
+}
