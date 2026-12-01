@@ -1,171 +1,81 @@
-# SPEC: 3D FEA Mesh-to-Stress GNN Surrogate
+# SPEC: mesh-based stress-field surrogate for a plate with a hole
 
 ## 1. Goal
 
-Build a surrogate that predicts per-node **Von Mises stress** and **displacement**
-on 3D meshes of mechanical parts from the mesh graph, geometry, material, loads
-and boundary conditions, then compare it against a non-graph baseline and show
-the results interactively.
+Predict the nodal max principal stress field S1 [MPa] of a tension-loaded plate with a hole directly from its
+FEA mesh, in seconds and without a solver run. The surrogate must work on meshes it has never seen (any node
+count and topology) and tell the engineer how far to trust each prediction. This is a portfolio study of
+AI-assisted CAE: honest blind testing, traceable numbers, HyperView-ready outputs.
 
-Success criteria (on a held-out test split, in physical units):
+## 2. Data
 
-| Metric                              | Target                                   |
-| ----------------------------------- | ---------------------------------------- |
-| GATv2 Von Mises R²                  | >= 0.90                                  |
-| GATv2 beats MLP baseline            | lower MAE and higher R² on stress        |
-| Inference speedup vs. ground truth  | reported in ms/sample and x-factor       |
-| Physical validity of predictions    | 0 NaN/Inf, no negative stress, u=0 at fixed supports |
+- Public AIPhysics.org NAFEMS plate-with-hole training packs **D1–D6**: 178 cases on 140 unique shell meshes,
+  each with FEA S1 results. Read from `.vtu` + `case_data.yml` (`src/dataset.py`, `src/io_vtu.py`).
+- Units: mm, N, MPa.
+- Each pack varies a different subset of the plate parameters (hole size, plate proportions, hole position,
+  thickness, load); D6 varies all seven together.
 
-Ground truth is **analytical / semi-empirical**, not a real FEA solve (see §2.4).
-All docs and UI must say so.
+## 3. Split (`data/splits.json`, `src/nn/data.py`)
 
-## 2. Data Generation: `src/mesh_generator.py`
+- Grouped by **geometry**, because D1, D2 and D4 share meshes and differ only in load or thickness. Cases that
+  share a mesh always get the same role.
+- Roles: `train`, `val` (15 % of geometries; checkpoint selection and trust calibration) and `test`
+  (15 %; **blind**, used only for the final report). Val and test groups come from the interior of each pack's
+  parameter envelope. Seed 0.
+- Blind test: 30 cases on 21 unique meshes. Validation: 24 cases on 21 meshes.
 
-### 2.1 Geometries (parametric)
+## 4. Features and models
 
-Two families, ~50/50 mix, 1,000 samples total (configurable `--n-samples`, `--seed`).
+- `src/meshdata.py`: solver-independent features, 11 per node (scaled coordinates, distance to the boundary,
+  boundary and support flags, load direction, thickness, element-type flag) plus edge features. The target is
+  stress divided by the nominal stress `sigma_ref`, so one model covers all load levels.
+- `src/nn/models.py` (plain PyTorch):
+  - **Transolver**: physics-attention over learned slices of the mesh. Selected model.
+  - **MeshGraphNet**: message passing on mesh edges. Compared and rejected (fails on coarse D3 meshes).
+- Baseline: per-pack **POD-GP** on a reference domain (`src/model.py`, `src/gp.py`, `src/geometry.py`;
+  results in `results/d1`–`d5`).
 
-1. **Stepped bracket**: two or three rectangular blocks of different cross
-   sections joined in series (cantilever-like), optional step fillet.
-   Parameters: lengths `L1..L3`, widths `w1..w3`, thicknesses `t1..t3`,
-   fillet radius `r`.
-2. **Tubular joint**: a main tube (chord) with a perpendicular branch (brace)
-   tube. Parameters: chord outer diameter `D`, wall thickness `T`, chord length
-   `Lc`, brace diameter `d`, brace wall `t`, brace length `Lb`, brace angle
-   (90° default, 45–90° allowed).
+## 5. Training (`src/nn/train.py`)
 
-Parameter ranges live in a `GeometryConfig` dataclass and obey the geometry
-guardrails in `CLAUDE.md`.
+- One joint model on all packs (`--pack all`), with a wall-clock budget, early stopping on the validation set,
+  and the best checkpoint restored.
+- Each run writes `runs/<pack>/<model>/<run_id>/` with `model.pt`, `metrics.json` (config, split, per-case val
+  metrics, code version) and the training history.
+- Ensemble: 4 seeds of the tuned Transolver (lr 5e-4, patience 200, 60 min per seed) on Kaggle T4 x2, code
+  version `9ddb83b`.
 
-### 2.2 Graph construction
+## 6. Predictor (`predict.py`)
 
-- Structured hexahedral-style node grid per part, giving 300–1,500 nodes per sample.
-- Edges: element connectivity (grid neighbours + face diagonals), made
-  bidirectional, with no duplicates or self loops (`scipy.spatial` / `scipy.sparse`
-  may be used).
-- Node features `x` (float32):
-  - position `(x, y, z)` normalised by characteristic length
-  - fixed-support flag, loaded-node flag
-  - applied nodal force vector `(Fx, Fy, Fz)` normalised by max load
-  - local section dims (e.g. thickness / diameter) and distance to nearest
-    step / fillet / joint junction
-  - global scalars broadcast to nodes: `E`, `ν`, load magnitude
-- Edge features `edge_attr`: relative vector `(dx, dy, dz)`, length.
-- Targets `y` (float32, physical units): `[sigma_vm, u_x, u_y, u_z]` (Pa, m);
-  `|u|` is derived.
-- Boundary conditions: one face/end fully fixed; one or more loaded regions
-  (axial, transverse bending, torsion or mixed), random magnitude and direction
-  within a configured range.
+- Input: a NAFEMS case folder, or any `.vtu`/`.vtp` shell mesh plus load [N] and thickness [mm].
+- Output per case: `model.fem` + `results.hwascii` (HyperView), `prediction.vtu` (ParaView), `report.md/json`.
+- With an ensemble: mean field, member spread, and a **95 % band on the peak error**:
+  `band = sqrt(floor² + (1.96 · spread)²)`. `floor` is fitted split-conformally on the validation cases
+  (`scripts/calibrate_trust.py`; it refuses blind cases) and stored per ensemble in
+  `results/calibration/<ensemble>/trust_calibration.json`.
+- Trust grade: HIGH if band ≤ 5 %, MEDIUM if ≤ 10 %, otherwise LOW. Input-range warnings (thickness, plate
+  size, node count outside training) and leak warnings (mesh seen in training or validation) force LOW.
 
-### 2.3 Output
+## 7. Validation protocol and metrics (`src/metrics.py`)
 
-Dataset saved as a list of `torch_geometric.data.Data` objects
-(`data/dataset.pt`) with a deterministic train/val/test split (70/15/15) stored
-as index arrays, and normalisation statistics computed from the train split only.
+- Field R² per case (clamped at 0), signed peak error in percent, and MAE/RMSE in MPa, reported per case and
+  averaged over the 30 blind cases. Calibration is also checked out of sample: the share of blind cases inside
+  their band.
+- Comparisons are made only against **published** reference numbers. Nothing is submitted to the AIPhysics
+  leaderboard.
+- Current results and their source files: `docs/results_blind_comparison.md`. The tuned ensemble reaches field
+  R² 0.9965 (worst 0.970) and a mean peak error of 2.7 % (worst 8.4 %) on the 30 blind cases
+  (`results/validation/all_transolver_ensemble4_20261201-025624_9ddb83b/summary.json`).
 
-### 2.4 Ground truth (analytical / semi-empirical)
+## 8. Known limitations
 
-Per node, from beam / thin-wall theory plus concentration factors:
+- Ensemble spread can't see a bias that all members share. One 217 mm-hole geometry is 8 % high at the peak,
+  outside its calibrated band.
+- The calibrated floor (6.35 %) dominates the small spreads, so the grade is honest but barely separates cases.
+  A per-case extrapolation signal (e.g. hole size versus the training range) is the next step.
+- 2D shell meshes of one geometry family under uniaxial tension only.
 
-- Nominal axial `σ = F/A`, bending `σ = M·c/I`, torsional shear `τ = T·r/J`
-  and transverse shear, combined to Von Mises
-  `σ_vm = sqrt(σ² + 3τ²)` (or the full 3D form when all components exist).
-- Stress concentration at steps/fillets and tube junctions via empirical Kt
-  (Peterson-style for stepped shafts/plates; Kt vs. d/D and branch/chord
-  ratio for tubular joints), decaying with distance from the discontinuity.
-- Displacement by Euler–Bernoulli / Timoshenko beam integration along the
-  member axis (axial, bending deflection, twist), mapped to nodes; `u = 0`
-  at the fixed support.
-- Small bounded noise (< 2%) may be added to avoid a purely closed-form
-  mapping; it must be seeded and documented.
-- Loads are rescaled so `max σ_vm <= 0.9 σ_y`.
+## 9. Next scope
 
-Implemented in `src/physics.py` with unit tests for each formula against hand
-calculations.
-
-## 3. Models and Training: `src/gnn_model.py`, `src/train.py`
-
-### 3.1 Models (`gnn_model.py`)
-
-- **`MLPBaseline`**: node-wise MLP with no message passing (inputs: node
-  features only), 3–4 layers, hidden 128, ReLU/GELU, LayerNorm.
-- **`GATv2Surrogate`**: linear encoder → N (default 4) `GATv2Conv` layers
-  (heads=4, `edge_dim` set for edge features, residual connections, LayerNorm,
-  dropout) → MLP decoder producing 4 outputs.
-- Both share the same input/output interface and a non-negative stress head
-  (softplus); displacement outputs are masked to 0 at fixed-support nodes.
-- Parameter counts of the two models are logged and kept comparable.
-
-### 3.2 Training (`train.py`)
-
-- Loss: weighted Huber/MSE on normalised stress and displacement.
-- AdamW, cosine or ReduceLROnPlateau schedule, early stopping on val loss.
-- PyG `DataLoader`, fixed seeds, CPU or CUDA auto-select.
-- CLI: `python -m src.train --data ... --model {mlp,gat,both} --epochs ... --out runs/<name>`.
-
-### 3.3 Benchmark and logging
-
-Evaluated on the test split in physical units (MPa, mm), for each model:
-
-- **R²** and **MAE** for Von Mises stress and for displacement magnitude;
-  also max-stress (peak) error, as peaks drive design decisions.
-- **Latency**: mean ms per sample for model inference (warm-up excluded,
-  batch size 1, averaged over the test set) versus ground-truth generator
-  time per sample, and **speedup = t_truth / t_model**.
-- Parameter count and training time.
-
-Results written to `runs/<name>/metrics.json` and `runs/<name>/benchmark.md`
-(table), plus saved checkpoints `mlp.pt`, `gat.pt`, and per-sample test
-predictions for the app. Metrics are also printed to the console.
-
-## 4. Interactive Viewer: `app.py`
-
-Streamlit app (`streamlit run app.py`) with Plotly 3D. It loads the dataset and
-checkpoints from `data/` and `runs/`, and shows a friendly message if they are missing.
-
-- **Sidebar:** model choice (GATv2 / MLP), test-sample selector (index and
-  "worst-error sample" shortcut), field choice (Von Mises stress / displacement magnitude),
-  colour scale, optional deformation scale slider (visual only, labelled),
-  show/hide edges, show BC markers (fixed nodes, load arrows).
-- **Main view, three synchronised panels** (shared colour range so panels are comparable):
-  1. Ground Truth (analytical FEA surrogate target)
-  2. GNN Predicted
-  3. Absolute Error map (`|pred − truth|`, own colour bar) with optionally
-     percent-error toggle
-  Rendered with `Mesh3d` (surface triangulation, intensity per vertex) or
-  `Scatter3d` for nodes; camera linked between panels where supported.
-- **Metrics strip:** per-sample MAE, max stress truth vs. predicted, peak
-  error %, and global test R²/MAE, plus inference time and speedup from the benchmark.
-- **Hover:** node id, position (mm), values in MPa / mm.
-- A visible disclaimer that ground truth is semi-empirical, not a full FEA solve.
-- Plot-building code lives in `src/viz.py` and is unit tested without Streamlit.
-
-## 5. Repository Deliverables
-
-```
-CLAUDE.md  SPEC.md  README.md  requirements.txt  .gitignore  app.py
-src/{__init__,mesh_generator,physics,gnn_model,train,viz}.py
-tests/{test_mesh_generator,test_physics,test_gnn_model,test_train,test_viz}.py
-```
-
-## 6. Milestones
-
-1. Scaffolding: `.venv`, `requirements.txt`, package layout, CI-ready pytest.
-2. `physics.py` + `mesh_generator.py` with tests; generate 1,000-sample dataset.
-3. `gnn_model.py` + `train.py`; baseline vs. GATv2 benchmark with logged metrics.
-4. `viz.py` + `app.py`; manual check of all three panels.
-5. README with results table and screenshots.
-
-## 7. Out of Scope
-
-- Real FEA solves (Abaqus, CalculiX, FEniCS) and mesh import from CAD/STEP.
-- Nonlinear materials, contact, dynamics, plasticity.
-- Production deployment, auth, and multi-user hosting.
-
-## 8. Acceptance Checklist
-
-- [ ] 1,000 samples generate deterministically from a seed, with all physical guardrails passing.
-- [ ] GATv2 and MLP both train from the CLI; metrics (R², MAE, ms, speedup) are logged.
-- [ ] GATv2 outperforms the MLP baseline on stress MAE and R².
-- [ ] Streamlit app shows Ground Truth, Predicted and Error maps in 3D.
-- [ ] `pytest -q` passes on CPU in under 60 s.
+- GeoTransolver; then AB-UPT or X-MeshGraphNet if needed.
+- An OptiStruct `.fem`/`.h3d` reader with 2D/3D elements.
+- Automotive components at concept level.
