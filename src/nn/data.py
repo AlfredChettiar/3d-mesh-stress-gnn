@@ -100,8 +100,8 @@ def split_cases(samples: list[dict], pack: str) -> tuple[list[int], list[int]]:
     return tr, va
 
 
-def blind_test_cases() -> list[tuple[str, str, str]]:
-    """(pack, case name, case folder) of every blind-test case."""
+def blind_test_cases(role: str = "test") -> list[tuple[str, str, str]]:
+    """(pack, case name, case folder) of every case with this role ('test' = blind; 'val' for calibration)."""
     cases = json.loads(SPLITS.read_text())["cases"]
     return [(pk, n, str(Path(pack_dir(pk)) / "cases" / n)) for pk, d in cases.items() for n, v in sorted(d.items())
-            if v["role"] == "test"]
+            if v["role"] == role]
