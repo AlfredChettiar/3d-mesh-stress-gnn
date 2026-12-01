@@ -26,6 +26,7 @@ from src.meshdata import build_features, tension_sample
 from src.metrics import case_metrics
 from src.nn.data import SPLITS, blind_test_cases, geometry_key, load_samples
 from src.nn.models import build_model
+from src.trust import TrustConfig, ensemble_stamp, grade, peak_band_pct
 
 def latest_model(pattern: str = "runs/*/*/*/model.pt") -> str:
     """Most recently trained checkpoint (smoke runs excluded)."""
@@ -60,6 +61,7 @@ def main() -> None:
     src_ = ap.add_mutually_exclusive_group(required=True)
     src_.add_argument("--list-blind", action="store_true", help="list blind-test cases (never used in training/selection)")
     src_.add_argument("--blind", help="validate on all blind-test cases of these packs, e.g. d1,d4")
+    src_.add_argument("--val", help="run on the VALIDATION cases of these packs (only to calibrate the trust grade)")
     src_.add_argument("--case", help="NAFEMS case folder (<name>.vtu + case_data.yml)")
     src_.add_argument("--mesh", help=".vtu/.vtp shell mesh (needs --load-N and --thickness-mm)")
     ap.add_argument("--load-N", type=float)
@@ -68,6 +70,9 @@ def main() -> None:
     ap.add_argument("--model", nargs="+", default=None,
                     help="one checkpoint, or several (ensemble: mean + spread); default: most recently trained model")
     ap.add_argument("--out", default="predictions")
+    ap.add_argument("--calibration", default="auto",
+                    help="trust_calibration.json; 'auto' = results/calibration/<ensemble>/trust_calibration.json, "
+                         "'none' = spread only")
     a = ap.parse_args()
 
     if a.list_blind:
@@ -77,25 +82,45 @@ def main() -> None:
     paths = [Path(p) for p in (a.model or [latest_model()])]
     members = [load_model(p) for p in paths]
     model, ck, model_path = members, members[0][1], paths[0]
-    if a.blind:
-        packs_ = a.blind.split(",")
+    a.cal = load_calibration(a.calibration, str(model_path)) if len(members) > 1 else None
+    if a.blind or a.val:
+        packs_ = (a.blind or a.val).split(",")
         rows = []
-        for pk, name, folder in blind_test_cases():
+        for pk, name, folder in blind_test_cases("test" if a.blind else "val"):
             if pk in packs_:
                 rows.append(predict_case(Path(folder), None, a, model, ck, model_path))
-        write_summary(Path(a.out), rows, model_path)
+        write_summary(Path(a.out), rows, model_path, "test" if a.blind else "val")
         return
     rep = predict_case(Path(a.case) if a.case else None, Path(a.mesh) if a.mesh else None, a, model, ck, model_path)
     if rep is None:
         ap.error("load and thickness unknown: pass --load-N and --thickness-mm")
 
 
-def write_summary(out: Path, rows: list[dict], model_path: Path) -> None:
+def load_calibration(arg: str, model_path: str) -> dict | None:
+    """Fitted trust floor for this ensemble, or None (spread-only band). Refuses another ensemble's file."""
+    if arg == "none":
+        return None
+    stamp = ensemble_stamp(model_path)
+    path = Path(f"results/calibration/{stamp}/trust_calibration.json") if arg == "auto" else Path(arg)
+    if not path.exists():
+        if arg != "auto":
+            raise SystemExit(f"calibration file not found: {path}")
+        print(f"note: no trust calibration for ensemble {stamp}; grade uses the ensemble spread only")
+        return None
+    cal = json.loads(path.read_text())
+    if cal["ensemble"] != stamp:
+        raise SystemExit(f"{path} was fitted for ensemble {cal['ensemble']}, not {stamp}")
+    return {**cal, "path": str(path)}
+
+
+def write_summary(out: Path, rows: list[dict], model_path: Path, role: str = "test") -> None:
     """Table of all validation cases (validation/<run>/summary.md + summary.json)."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(rows, indent=2))
-    lines = [f"# Blind validation of `{model_path}`", "",
-             "Cases never used for training or model selection (mesh-grouped split, data/splits.json).", "",
+    kind = "blind" if role == "test" else "validation"
+    lines = [f"# {kind.capitalize()} cases, `{model_path}`", "",
+             ("Cases never used for training or model selection (mesh-grouped split, data/splits.json)." if role == "test"
+              else "VALIDATION cases (used for checkpoint selection): for trust calibration only, not a blind test."), "",
              "| case | nodes | load N | FEA peak MPa | predicted peak MPa | peak error % | field R² | MAE MPa | ens. spread % | trust | warnings |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -106,7 +131,7 @@ def write_summary(out: Path, rows: list[dict], model_path: Path) -> None:
     if rows:
         r2 = [r["field_R2"] for r in rows if "field_R2" in r]
         pe = [abs(r["peak_error_pct"]) for r in rows if "peak_error_pct" in r]
-        lines += ["", f"**Mean field R² {np.mean(r2):.4f}, mean |peak error| {np.mean(pe):.2f} % over {len(rows)} blind cases.**"]
+        lines += ["", f"**Mean field R² {np.mean(r2):.4f}, mean |peak error| {np.mean(pe):.2f} % over {len(rows)} {kind} cases.**"]
     lines += ["", "Each case folder holds model.fem + results.hwascii (HyperView), prediction.vtu and report.md."]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
@@ -178,14 +203,17 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
     fields = {"S1 predicted [MPa]": s1}
     if n_mem > 1:
         fields["S1 ensemble 95% band [MPa]"] = 1.96 * s1_std
-    grade = ("n/a (single model)" if n_mem == 1 else
-             "LOW" if warnings or peak_spread_pct > 8 else "MEDIUM" if peak_spread_pct > 3 else "HIGH")
+    cal = getattr(a, "cal", None)
+    tcfg = TrustConfig(**{k: cal[k] for k in ("z", "coverage", "high_pct", "medium_pct")}) if cal else TrustConfig()
+    band_pct = peak_band_pct(peak_spread_pct, cal["floor_pct"] if cal else 0.0, tcfg.z) if n_mem > 1 else float("nan")
+    grade_ = "n/a (single model)" if n_mem == 1 else grade(band_pct, warnings, tcfg)
     report = {"mesh": str(mesh_path), "model": str(model_path), "model_type": cfg["model"], "trained_on": cfg["pack"],
               "nodes": len(pts), "load_N": load_N, "thickness_mm": t_mm, "inference_s": infer_s,
               "predicted_peak_S1_MPa": float(s1.max()), "training_ranges": rng, "warnings": warnings,
               "mesh_status": status, "ensemble_members": n_mem,
               "peak_spread_pct": peak_spread_pct, "peak_95_band_MPa": float(1.96 * peak_members.std()) if n_mem > 1 else None,
-              "trust_grade": grade}
+              "trust_grade": grade_, "peak_band_pct": band_pct,
+              "trust_calibration": cal["path"] if cal else None}
     if truth is not None:
         truth = np.asarray(truth, float)
         err = s1 - truth
@@ -203,7 +231,8 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
              f"- predicted peak S1: **{s1.max():.2f} MPa** (inference {infer_s:.2f} s)",
              f"- mesh status: **{status}**",
              (f"- ensemble of {n_mem}: peak {s1[i_pk]:.1f} ± {1.96 * peak_members.std():.1f} MPa (95 %), "
-              f"spread {peak_spread_pct:.1f} % -> trust **{grade}**" if n_mem > 1 else "- single model (no uncertainty)")]
+              f"spread {peak_spread_pct:.1f} %, peak band ±{band_pct:.1f} % -> trust **{grade_}**"
+              + ("" if cal else " (uncalibrated: spread only)") if n_mem > 1 else "- single model (no uncertainty)")]
     if truth is not None:
         lines += [f"- FEA peak S1: {truth.max():.2f} MPa -> peak error **{report['peak_error_pct']:+.2f} %**",
                   f"- field R²: **{report['field_R2']:.4f}**, MAE {report['MAE_MPa']:.2f} MPa, RMSE {report['RMSE_MPa']:.2f} MPa"]
