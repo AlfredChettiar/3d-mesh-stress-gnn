@@ -22,3 +22,29 @@ field R² 0.923, peak error 15.8 % — more training geometries matter more than
 **Decision:** Transolver selected as the general model. MeshGraphNet is slightly smoother on familiar geometry
 (D1/D2/D4) but fails to generalise to new plate proportions (D3: R² down to 0.65, peak error up to 52 %).
 Next: tune Transolver (lower LR / longer patience) + 3-seed ensemble for uncertainty; GeoTransolver if needed.
+
+## Update: tuned Transolver, 4-seed ensemble (Kaggle 2x T4, code `9ddb83b`)
+
+Learning rate 5e-4 (was 1e-3), patience 200 epochs (was 80), 60 min per seed; same split and 30 blind cases.
+Validation overall per seed 0.989–0.991 (first run 0.979).
+
+| Pack | Field R² mean (min) | Peak error mean (max) |
+|---|---|---|
+| D1 | 0.997 (0.993) | 4.1 % (8.1 %) |
+| D2 | 0.997 (0.993) | 4.1 % (8.0 %) |
+| D3 | 0.991 (0.970) | 2.8 % (8.4 %) |
+| D4 | 0.997 (0.993) | 4.1 % (8.1 %) |
+| D5 | 0.999 (0.999) | 0.8 % (1.0 %) |
+| D6 | 0.998 (0.996) | 1.5 % (4.7 %) |
+| **All 30** | **0.9965 (0.970)** | **2.7 % (8.4 %)** |
+
+vs. first run: field R² 0.979 → 0.9965, mean peak error 3.9 % → 2.7 %, worst peak error 12.7 % → 8.4 %;
+peak within 5 % / 10 %: 22 → 25 and 29 → 30 of 30. Ensemble inference: median 2.3 s per case (4 models, CPU).
+
+Note: the 30 blind cases contain 21 unique geometries (D1/D2/D4 share three meshes), so per-geometry statistics
+are slightly less favorable than per-case ones.
+
+**Trust grade check:** 28 HIGH, 2 LOW. Both LOW cases are genuinely harder (a D3 case with 8.4 % error, and a
+13.4k-node mesh below the training range). But one geometry (d = 217 mm, shared by 4 cases) is graded HIGH with an
+8 % peak over-prediction: all four members agree (0.3 % spread) on the same biased answer. Ensemble spread alone
+misses shared bias, so the uncertainty needs a calibrated floor from validation residuals (to do).
