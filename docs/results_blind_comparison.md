@@ -47,4 +47,25 @@ are slightly less favorable than per-case ones.
 **Trust grade check:** 28 HIGH, 2 LOW. Both LOW cases are genuinely harder (a D3 case with 8.4 % error, and a
 13.4k-node mesh below the training range). But one geometry (d = 217 mm, shared by 4 cases) is graded HIGH with an
 8 % peak over-prediction: all four members agree (0.3 % spread) on the same biased answer. Ensemble spread alone
-misses shared bias, so the uncertainty needs a calibrated floor from validation residuals (to do).
+misses shared bias, so the uncertainty needs a calibrated floor from validation residuals (done, below).
+
+### Calibrated trust grade (2026-12-01)
+
+The 95 % peak band is now sqrt(floor² + (1.96 · spread)²), with the floor fitted split-conformally on the 24
+**validation** cases (21 meshes; blind cases are refused by the fit). Run on the laptop CPU with the same four
+Kaggle checkpoints (`predict.py --val`, then `scripts/calibrate_trust.py`).
+
+- Floor **6.35 %** of the predicted peak; 23 of 24 validation cases inside their band
+  (`results/calibration/20261201-025624_9ddb83b/trust_calibration.json`,
+  source `results/validation/val_transolver_ensemble4_20261201-025624_9ddb83b/summary.json`).
+- Out-of-sample check on the 30 blind cases: **26 of 30 inside their band** (20 of 21 unique meshes). The four
+  misses are the one 217 mm-hole geometry: +8.1 % against a ±6.4 % band.
+- Grades: **0 HIGH, 28 MEDIUM, 2 LOW** (were 28 HIGH, 2 LOW). The 217 mm cases are no longer graded HIGH.
+  The same two cases stay LOW.
+- Limitation: the ensemble spreads are small (mostly < 2 %), so the floor dominates and the grade no longer
+  separates good cases from bad ones. Validation supports about ±6–7 % on the peak for this ensemble, no tighter.
+  Singling out cases like the 217 mm geometry needs a per-case signal, such as an extrapolation check on hole
+  size, not a global floor.
+
+Per-case table: `results/validation/all_transolver_ensemble4_20261201-025624_9ddb83b/calibrated.md`.
+

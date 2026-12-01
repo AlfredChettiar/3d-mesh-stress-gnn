@@ -1,0 +1,1264 @@
+[
+  {
+    "case": "case16_Train17",
+    "mesh": "train/plate-with-hole-nafems-d1-train-v1/cases/case16_Train17/Train17.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.978928565979004,
+    "predicted_peak_S1_MPa": 321.01255195211706,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.13237582050842664,
+    "peak_95_band_MPa": 0.8328882791800424,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 317.9171447753906,
+    "field_R2": 0.9995974893042802,
+    "MAE_MPa": 0.8412685873863108,
+    "RMSE_MPa": 1.148912352975574,
+    "peak_error_pct": 0.9736521693139115,
+    "peak_accuracy": 0.9902634783068609,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.358322467696092,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case17_Train18",
+    "mesh": "train/plate-with-hole-nafems-d1-train-v1/cases/case17_Train18/Train18.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.7087008953094482,
+    "predicted_peak_S1_MPa": 393.16358677092563,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.8872298058470761,
+    "peak_95_band_MPa": 6.836998474035404,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 380.9468994140625,
+    "field_R2": 0.9984812146414815,
+    "MAE_MPa": 1.9871416305709415,
+    "RMSE_MPa": 2.8380744135389593,
+    "peak_error_pct": 3.20692657576521,
+    "peak_accuracy": 0.9679307342423479,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.586726424516955,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case18_Train19",
+    "mesh": "train/plate-with-hole-nafems-d1-train-v1/cases/case18_Train19/Train19.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.8416969776153564,
+    "predicted_peak_S1_MPa": 523.4175912735973,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.3441870627947049,
+    "peak_95_band_MPa": 3.5310098417685607,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 484.05474853515625,
+    "field_R2": 0.9932294348406627,
+    "MAE_MPa": 4.440124453384555,
+    "RMSE_MPa": 7.554683716258505,
+    "peak_error_pct": 8.131898893164594,
+    "peak_accuracy": 0.9186810110683541,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.388743303229246,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case11_Train22",
+    "mesh": "train/plate-with-hole-nafems-d2-train-v1/cases/case11_Train22/Train22.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 100000.0,
+    "thickness_mm": 2.0,
+    "inference_s": 1.786858320236206,
+    "predicted_peak_S1_MPa": 802.7705054085327,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.15011607448787828,
+    "peak_95_band_MPa": 2.361971636936948,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 794.7929077148438,
+    "field_R2": 0.9995850065162954,
+    "MAE_MPa": 2.130459560266169,
+    "RMSE_MPa": 2.9164788588102493,
+    "peak_error_pct": 1.0037328738407862,
+    "peak_accuracy": 0.9899626712615921,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.3598362162053235,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case13_Train24",
+    "mesh": "train/plate-with-hole-nafems-d2-train-v1/cases/case13_Train24/Train24.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 100000.0,
+    "thickness_mm": 7.5,
+    "inference_s": 1.7028555870056152,
+    "predicted_peak_S1_MPa": 262.0145631046515,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.8736531238112931,
+    "peak_95_band_MPa": 4.486632894192427,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 253.96461486816406,
+    "field_R2": 0.9984962302048638,
+    "MAE_MPa": 1.3210893090938478,
+    "RMSE_MPa": 1.8826734445473372,
+    "peak_error_pct": 3.1697125367903043,
+    "peak_accuracy": 0.968302874632097,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.5797510637852366,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case14_Train25",
+    "mesh": "train/plate-with-hole-nafems-d2-train-v1/cases/case14_Train25/Train25.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 100000.0,
+    "thickness_mm": 10.0,
+    "inference_s": 1.8662233352661133,
+    "predicted_peak_S1_MPa": 261.4965659704841,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.33009103554132874,
+    "peak_95_band_MPa": 1.6918263761332903,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 242.02737426757812,
+    "field_R2": 0.9933558727233809,
+    "MAE_MPa": 2.202974720982077,
+    "RMSE_MPa": 3.741905383494216,
+    "peak_error_pct": 8.044210602963204,
+    "peak_accuracy": 0.9195578939703679,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.385885056914092,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case11_Train32",
+    "mesh": "train/plate-with-hole-nafems-d3-train-v1/cases/case11_Train32/Train32.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 97652,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 12.395054817199707,
+    "predicted_peak_S1_MPa": 65.60887670749275,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.0800218786926272,
+    "peak_95_band_MPa": 1.38883683669857,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 65.7597427368164,
+    "field_R2": 0.9973726728611746,
+    "MAE_MPa": 0.2546386663596072,
+    "RMSE_MPa": 0.3615643716413584,
+    "peak_error_pct": -0.22942004187493187,
+    "peak_accuracy": 0.9977057995812507,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.696414761628184,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case14_Train35",
+    "mesh": "train/plate-with-hole-nafems-d3-train-v1/cases/case14_Train35/Train35.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 56824,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 4.244631767272949,
+    "predicted_peak_S1_MPa": 53.26315874528791,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 14.090735211099904,
+    "peak_95_band_MPa": 14.71013450117799,
+    "trust_grade": "LOW",
+    "fea_peak_S1_MPa": 58.139060974121094,
+    "field_R2": 0.9701763050144817,
+    "MAE_MPa": 0.9866537422182939,
+    "RMSE_MPa": 1.1960070867352737,
+    "peak_error_pct": -8.38662019498999,
+    "peak_accuracy": 0.9161337980501001,
+    "trust_grade_uncalibrated": "LOW",
+    "peak_band_pct": 28.339126470884114,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case17_Train38",
+    "mesh": "train/plate-with-hole-nafems-d3-train-v1/cases/case17_Train38/Train38.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 40032,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.648132562637329,
+    "predicted_peak_S1_MPa": 205.45901790257946,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.3157899548978425,
+    "peak_95_band_MPa": 5.298681873228045,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 204.05311584472656,
+    "field_R2": 0.998913431599879,
+    "MAE_MPa": 0.8949238391599798,
+    "RMSE_MPa": 1.2211712544009488,
+    "peak_error_pct": 0.6889882823071981,
+    "peak_accuracy": 0.993110117176928,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.856523992926401,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case18_Train39",
+    "mesh": "train/plate-with-hole-nafems-d3-train-v1/cases/case18_Train39/Train39.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 13408,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 0.9214651584625244,
+    "predicted_peak_S1_MPa": 731.2778666061657,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "nodes = 1.341e+04 is outside the training range 2.233e+04 - 1.34e+05"
+    ],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 6.275126777353152,
+    "peak_95_band_MPa": 89.94168191955033,
+    "trust_grade": "LOW",
+    "fea_peak_S1_MPa": 699.3829345703125,
+    "field_R2": 0.9903163096662952,
+    "MAE_MPa": 10.987819370955709,
+    "RMSE_MPa": 15.586852163405343,
+    "peak_error_pct": 4.560438989757287,
+    "peak_accuracy": 0.9543956101024271,
+    "trust_grade_uncalibrated": "LOW",
+    "peak_band_pct": 13.843137654928832,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case7_Train316",
+    "mesh": "train/plate-with-hole-nafems-d3-train-v1/cases/case7_Train316/Train316.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 23528,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.5337560176849365,
+    "predicted_peak_S1_MPa": 116.7956202413528,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.579446225925063,
+    "peak_95_band_MPa": 3.6156590712577183,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 116.44795989990234,
+    "field_R2": 0.9993992237513802,
+    "MAE_MPa": 0.5583434047894296,
+    "RMSE_MPa": 0.7299977263666855,
+    "peak_error_pct": 0.2985542569825142,
+    "peak_accuracy": 0.9970144574301748,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 7.067134905585324,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case10_Train419",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case10_Train419/Train419.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 94700.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.866461992263794,
+    "predicted_peak_S1_MPa": 495.67645893609665,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.34418706279470307,
+    "peak_95_band_MPa": 3.343866320154809,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 458.39984130859375,
+    "field_R2": 0.9932294346493699,
+    "MAE_MPa": 4.2047978760156,
+    "RMSE_MPa": 7.154285575424001,
+    "peak_error_pct": 8.131900203344173,
+    "peak_accuracy": 0.9186809979665582,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.388743303229246,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case16_Train47",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case16_Train47/Train47.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 84200.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.8000075817108154,
+    "predicted_peak_S1_MPa": 270.2925687436826,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.13237582050842706,
+    "peak_95_band_MPa": 0.701291931069598,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 267.6862487792969,
+    "field_R2": 0.9995974892809943,
+    "MAE_MPa": 0.7083481660203826,
+    "RMSE_MPa": 0.9673842276740815,
+    "peak_error_pct": 0.9736473114592356,
+    "peak_accuracy": 0.9902635268854076,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.358322467696092,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case17_Train48",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case17_Train48/Train48.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 10500.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.6080191135406494,
+    "predicted_peak_S1_MPa": 41.28217661094719,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.8872298058470794,
+    "peak_95_band_MPa": 0.7178848397737202,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 39.999427795410156,
+    "field_R2": 0.9984812146026879,
+    "MAE_MPa": 0.2086498728183773,
+    "RMSE_MPa": 0.2979978171458864,
+    "peak_error_pct": 3.2069179141713264,
+    "peak_accuracy": 0.9679308208582867,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.586726424516956,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case18_Train49",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case18_Train49/Train49.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 28736,
+    "load_N": 57900.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.8567187786102295,
+    "predicted_peak_S1_MPa": 303.0587853474128,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.3441870627947002,
+    "peak_95_band_MPa": 2.0444546983839684,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 280.2677001953125,
+    "field_R2": 0.9932294349034658,
+    "MAE_MPa": 2.5708320553079607,
+    "RMSE_MPa": 4.3741618532070685,
+    "peak_error_pct": 8.13189858703579,
+    "peak_accuracy": 0.9186810141296421,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.388743303229245,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case8_Train417",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case8_Train417/Train417.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 27168,
+    "load_N": 63200.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.7997994422912598,
+    "predicted_peak_S1_MPa": 202.87993283373797,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.13237582050842384,
+    "peak_95_band_MPa": 0.5263853924417756,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 200.92364501953125,
+    "field_R2": 0.9995974892740085,
+    "MAE_MPa": 0.531681778219712,
+    "RMSE_MPa": 0.7261126332872114,
+    "peak_error_pct": 0.9736473843168395,
+    "peak_accuracy": 0.9902635261568316,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.358322467696092,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case9_Train418",
+    "mesh": "train/plate-with-hole-nafems-d4-train-v1/cases/case9_Train418/Train418.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 25376,
+    "load_N": 31600.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.6251161098480225,
+    "predicted_peak_S1_MPa": 124.23969341961251,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.887229805847083,
+    "peak_95_band_MPa": 2.160491517795205,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 120.37922668457031,
+    "field_R2": 0.9984812146293022,
+    "MAE_MPa": 0.6279367642180664,
+    "RMSE_MPa": 0.8968315181168107,
+    "peak_error_pct": 3.2069210289560806,
+    "peak_accuracy": 0.9679307897104392,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.586726424516958,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case12_Train54",
+    "mesh": "train/plate-with-hole-nafems-d5-train-v1/cases/case12_Train54/Train54.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 31822,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.034292221069336,
+    "predicted_peak_S1_MPa": 199.96063646632177,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.38747795095350884,
+    "peak_95_band_MPa": 1.518614618710865,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 197.94398498535156,
+    "field_R2": 0.9989798544846782,
+    "MAE_MPa": 0.7401884999986544,
+    "RMSE_MPa": 1.0039128322291324,
+    "peak_error_pct": 1.0187990714238924,
+    "peak_accuracy": 0.9898120092857611,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.39825925375305,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case16_Train58",
+    "mesh": "train/plate-with-hole-nafems-d5-train-v1/cases/case16_Train58/Train58.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 36944,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.4099440574645996,
+    "predicted_peak_S1_MPa": 246.45429735676032,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.6796656550059692,
+    "peak_95_band_MPa": 3.2831278202635605,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 245.95347595214844,
+    "field_R2": 0.9992920507853614,
+    "MAE_MPa": 0.8988535445410774,
+    "RMSE_MPa": 1.2701900015785879,
+    "peak_error_pct": 0.20362444672638869,
+    "peak_accuracy": 0.9979637555327361,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.491190671231269,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case2_Train512",
+    "mesh": "train/plate-with-hole-nafems-d5-train-v1/cases/case2_Train512/Train512.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 40772,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.666234254837036,
+    "predicted_peak_S1_MPa": 344.55947921243774,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.991593758095881,
+    "peak_95_band_MPa": 6.696595366044486,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 348.1449890136719,
+    "field_R2": 0.9985125695074779,
+    "MAE_MPa": 1.9441781799919104,
+    "RMSE_MPa": 2.833919901191221,
+    "peak_error_pct": -1.0298898201557436,
+    "peak_accuracy": 0.9897011017984426,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.643661001297819,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case1_Train610",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case1_Train610/Train610.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 56344,
+    "load_N": 30000.0,
+    "thickness_mm": 14.0,
+    "inference_s": 4.144995212554932,
+    "predicted_peak_S1_MPa": 6.780122972271405,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.0297702448803034,
+    "peak_95_band_MPa": 0.13684659031210014,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 6.790123462677002,
+    "field_R2": 0.9979308451904461,
+    "MAE_MPa": 0.0333520210368634,
+    "RMSE_MPa": 0.04835162122881479,
+    "peak_error_pct": -0.14727994948201015,
+    "peak_accuracy": 0.9985272005051798,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.665934465796112,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case28_Train635",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case28_Train635/Train635.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 90976,
+    "load_N": 80000.0,
+    "thickness_mm": 11.0,
+    "inference_s": 10.062492370605469,
+    "predicted_peak_S1_MPa": 22.42533046525085,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.2788804762420243,
+    "peak_95_band_MPa": 0.5621146191835816,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 22.88393211364746,
+    "field_R2": 0.9985154353887735,
+    "MAE_MPa": 0.10122700998226597,
+    "RMSE_MPa": 0.15798217914949328,
+    "peak_error_pct": -2.0040334244966274,
+    "peak_accuracy": 0.9799596657550337,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.829642682787886,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case31_Train638",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case31_Train638/Train638.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 64166,
+    "load_N": 76363.64,
+    "thickness_mm": 2.0,
+    "inference_s": 5.378291606903076,
+    "predicted_peak_S1_MPa": 146.53440095303912,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.5103963389959816,
+    "peak_95_band_MPa": 4.337970445634215,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 145.6284637451172,
+    "field_R2": 0.9961287256324922,
+    "MAE_MPa": 1.0616183502282837,
+    "RMSE_MPa": 1.6048418145003234,
+    "peak_error_pct": 0.6220880071271868,
+    "peak_accuracy": 0.9937791199287281,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 7.0089070342177395,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case37_Train645",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case37_Train645/Train645.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 39924,
+    "load_N": 62727.27,
+    "thickness_mm": 16.0,
+    "inference_s": 2.5637688636779785,
+    "predicted_peak_S1_MPa": 67.73942025585617,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.851518236952195,
+    "peak_95_band_MPa": 2.458247130500018,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 71.07865142822266,
+    "field_R2": 0.9958842017024382,
+    "MAE_MPa": 0.7130518319467716,
+    "RMSE_MPa": 0.9343087568777134,
+    "peak_error_pct": -4.69793827720344,
+    "peak_accuracy": 0.9530206172279656,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 7.316448033390691,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case39_Train648",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case39_Train648/Train648.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 38704,
+    "load_N": 61818.18,
+    "thickness_mm": 19.0,
+    "inference_s": 2.4817323684692383,
+    "predicted_peak_S1_MPa": 29.458881336600985,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.2314579801803801,
+    "peak_95_band_MPa": 0.13364246618184594,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 29.242216110229492,
+    "field_R2": 0.9977334335551884,
+    "MAE_MPa": 0.11562830103872249,
+    "RMSE_MPa": 0.1594396065850852,
+    "peak_error_pct": 0.7409329906966227,
+    "peak_accuracy": 0.9925906700930338,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.369203413853971,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case44_Train656",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case44_Train656/Train656.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 120984,
+    "load_N": 43636.36,
+    "thickness_mm": 19.0,
+    "inference_s": 17.59729790687561,
+    "predicted_peak_S1_MPa": 11.319844361902819,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.7692006346827405,
+    "peak_95_band_MPa": 0.39253068625993087,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 11.673968315124512,
+    "field_R2": 0.9954662662437495,
+    "MAE_MPa": 0.10065169832123647,
+    "RMSE_MPa": 0.13241906070488524,
+    "peak_error_pct": -3.0334496690632493,
+    "peak_accuracy": 0.9696655033093675,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 7.2377777795684395,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case53_Train666",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case53_Train666/Train666.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 73580,
+    "load_N": 45454.55,
+    "thickness_mm": 12.0,
+    "inference_s": 8.396553993225098,
+    "predicted_peak_S1_MPa": 12.641928138467442,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.5038498446295219,
+    "peak_95_band_MPa": 0.3726266086702961,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 12.619423866271973,
+    "field_R2": 0.9980136784930412,
+    "MAE_MPa": 0.07211791333408997,
+    "RMSE_MPa": 0.09951301350024021,
+    "peak_error_pct": 0.17833042485890888,
+    "peak_accuracy": 0.9982166957514109,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 7.003497162031165,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case67_Train683",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case67_Train683/Train683.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 91068,
+    "load_N": 22727.27,
+    "thickness_mm": 9.0,
+    "inference_s": 10.855845928192139,
+    "predicted_peak_S1_MPa": 8.35866976998383,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.019501332765144,
+    "peak_95_band_MPa": 0.16702482942458782,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 8.430351257324219,
+    "field_R2": 0.998786651031489,
+    "MAE_MPa": 0.032092677801855395,
+    "RMSE_MPa": 0.04469169947233242,
+    "peak_error_pct": -0.8502787743050694,
+    "peak_accuracy": 0.9914972122569493,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.659867902568198,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case73_Train689",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case73_Train689/Train689.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 33848,
+    "load_N": 64545.45,
+    "thickness_mm": 13.0,
+    "inference_s": 2.1635472774505615,
+    "predicted_peak_S1_MPa": 61.033055317468225,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.12468303971689285,
+    "peak_95_band_MPa": 0.1491518224597477,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 61.28293991088867,
+    "field_R2": 0.9994854368764643,
+    "MAE_MPa": 0.20355996189599396,
+    "RMSE_MPa": 0.271673911646097,
+    "peak_error_pct": -0.4077555577193313,
+    "peak_accuracy": 0.9959224444228066,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.357725052953926,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  },
+  {
+    "case": "case9_Train617",
+    "mesh": "train/plate-with-hole-nafems-d6-train-v1/cases/case9_Train617/Train617.vtu",
+    "model": "/kaggle/working/runs/all/transolver/20261201-025624_9ddb83b_seed0/model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 74512,
+    "load_N": 51818.18,
+    "thickness_mm": 18.0,
+    "inference_s": 8.552741289138794,
+    "predicted_peak_S1_MPa": 11.724283820154032,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [],
+    "mesh_status": "unseen by this model",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.8069172243097007,
+    "peak_95_band_MPa": 0.1854263205206854,
+    "trust_grade": "MEDIUM",
+    "fea_peak_S1_MPa": 11.982090950012207,
+    "field_R2": 0.9976943210511053,
+    "MAE_MPa": 0.074726687487728,
+    "RMSE_MPa": 0.10322890101028608,
+    "peak_error_pct": -2.1516038472226153,
+    "peak_accuracy": 0.9784839615277738,
+    "trust_grade_uncalibrated": "HIGH",
+    "peak_band_pct": 6.546928426275314,
+    "trust_calibration": "results/calibration/20261201-025624_9ddb83b/trust_calibration.json"
+  }
+]

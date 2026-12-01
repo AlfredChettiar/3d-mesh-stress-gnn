@@ -1,0 +1,12 @@
+{
+  "ensemble": "20261201-025624_9ddb83b",
+  "floor_pct": 6.3530265914501,
+  "z": 1.96,
+  "coverage": 0.9,
+  "high_pct": 5.0,
+  "medium_pct": 10.0,
+  "n_val_cases": 24,
+  "n_val_meshes": 21,
+  "val_coverage": 0.9583333333333334,
+  "source": "results/validation/val_transolver_ensemble4_20261201-025624_9ddb83b/summary.json"
+}

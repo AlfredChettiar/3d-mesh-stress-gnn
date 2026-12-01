@@ -1,0 +1,1034 @@
+[
+  {
+    "case": "case3_Train112",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case3_Train112\\Train112.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 58680,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 3.2933285236358643,
+    "predicted_peak_S1_MPa": 208.63983924699505,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case3_Train212) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.38476343983372935,
+    "peak_95_band_MPa": 1.5734288518065909,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.7541363420741095,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 208.29904174804688,
+    "field_R2": 0.9997008540803414,
+    "MAE_MPa": 0.5517497187330273,
+    "RMSE_MPa": 0.7932903066711422,
+    "peak_error_pct": 0.16360972959270598,
+    "peak_accuracy": 0.9983639027040729
+  },
+  {
+    "case": "case4_Train113",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case4_Train113\\Train113.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 43352,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.242626905441284,
+    "predicted_peak_S1_MPa": 218.96406571972904,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case7_Train216) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.24626439914205608,
+    "peak_95_band_MPa": 1.0568918599321466,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.48267822231842994,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 219.31690979003906,
+    "field_R2": 0.9997966933535802,
+    "MAE_MPa": 0.48624132947565224,
+    "RMSE_MPa": 0.663153598489184,
+    "peak_error_pct": -0.16088320351030808,
+    "peak_accuracy": 0.9983911679648969
+  },
+  {
+    "case": "case9_Train118",
+    "mesh": "train\\nafems-d1-train-v1\\plate-with-hole-nafems-d1-train-v1\\cases\\case9_Train118\\Train118.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 35104,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.6411876678466797,
+    "predicted_peak_S1_MPa": 444.6638081585396,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case5_Train214) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.6647042774555445,
+    "peak_95_band_MPa": 5.793170732127997,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.3028203838128671,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 430.82293701171875,
+    "field_R2": 0.9989284427920878,
+    "MAE_MPa": 1.8107985399538764,
+    "RMSE_MPa": 2.9380096742509867,
+    "peak_error_pct": 3.2126588344678537,
+    "peak_accuracy": 0.9678734116553215
+  },
+  {
+    "case": "case3_Train212",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case3_Train212\\Train212.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 58680,
+    "load_N": 100000.0,
+    "thickness_mm": 2.0,
+    "inference_s": 2.6970651149749756,
+    "predicted_peak_S1_MPa": 521.6418653792238,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case3_Train212) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.3841989116918207,
+    "peak_95_band_MPa": 3.928119044643144,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.7530298669159685,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 520.74755859375,
+    "field_R2": 0.9997005830981689,
+    "MAE_MPa": 1.3843488522116438,
+    "RMSE_MPa": 1.9841238205169334,
+    "peak_error_pct": 0.17173518544931546,
+    "peak_accuracy": 0.9982826481455068
+  },
+  {
+    "case": "case5_Train214",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case5_Train214\\Train214.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 35104,
+    "load_N": 100000.0,
+    "thickness_mm": 4.0,
+    "inference_s": 1.6753437519073486,
+    "predicted_peak_S1_MPa": 555.8983079307212,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case5_Train214) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.6647906490738089,
+    "peak_95_band_MPa": 7.243297540186607,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.3029896721846654,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 538.5286865234375,
+    "field_R2": 0.9989236508162649,
+    "MAE_MPa": 2.266395916725813,
+    "RMSE_MPa": 3.680714615099532,
+    "peak_error_pct": 3.225384615890423,
+    "peak_accuracy": 0.9677461538410957
+  },
+  {
+    "case": "case7_Train216",
+    "mesh": "train\\plate-with-hole-nafems-d2-train-v1\\cases\\case7_Train216\\Train216.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 43352,
+    "load_N": 100000.0,
+    "thickness_mm": 9.0,
+    "inference_s": 2.0463404655456543,
+    "predicted_peak_S1_MPa": 121.63294689046151,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d2 case7_Train216) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.25220203471128283,
+    "peak_95_band_MPa": 0.6012511031965944,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.49431598803411436,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 121.84272766113281,
+    "field_R2": 0.9997974056073653,
+    "MAE_MPa": 0.2685554549512979,
+    "RMSE_MPa": 0.3677727505863512,
+    "peak_error_pct": -0.1721734031223763,
+    "peak_accuracy": 0.9982782659687762
+  },
+  {
+    "case": "case15_Train36",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case15_Train36\\Train36.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 48152,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.279801607131958,
+    "predicted_peak_S1_MPa": 106.17608161147511,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d3 case15_Train36) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.8116918630235739,
+    "peak_95_band_MPa": 1.6891723252385205,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.5909160515262049,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 105.96766662597656,
+    "field_R2": 0.9990700140325908,
+    "MAE_MPa": 0.32648469443828876,
+    "RMSE_MPa": 0.46279107298423927,
+    "peak_error_pct": 0.19667790386870668,
+    "peak_accuracy": 0.998033220961313
+  },
+  {
+    "case": "case16_Train37",
+    "mesh": "train\\plate-with-hole-nafems-d3-train-v1\\cases\\case16_Train37\\Train37.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 79060,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 5.0476906299591064,
+    "predicted_peak_S1_MPa": 107.48625549198674,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d3 case16_Train37) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.275189773095348,
+    "peak_95_band_MPa": 2.686481325533225,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.499371955266882,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 107.53601837158203,
+    "field_R2": 0.9986495853363443,
+    "MAE_MPa": 0.4190532386486371,
+    "RMSE_MPa": 0.5552191340777077,
+    "peak_error_pct": -0.046275545950883554,
+    "peak_accuracy": 0.9995372445404912
+  },
+  {
+    "case": "case11_Train53",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case11_Train53\\Train53.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 29768,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 1.740880012512207,
+    "predicted_peak_S1_MPa": 197.85250569044,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d5 case11_Train53) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.33633491959463685,
+    "peak_95_band_MPa": 1.304276249222635,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.6592164424054883,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 195.80128479003906,
+    "field_R2": 0.9990031676016458,
+    "MAE_MPa": 0.6209703483326787,
+    "RMSE_MPa": 0.8877110346482979,
+    "peak_error_pct": 1.0476033916736078,
+    "peak_accuracy": 0.9895239660832639
+  },
+  {
+    "case": "case13_Train55",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case13_Train55\\Train55.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 33310,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.0262341499328613,
+    "predicted_peak_S1_MPa": 212.83495750595262,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d5 case13_Train55) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.19453880963043232,
+    "peak_95_band_MPa": 0.8115313219066527,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.3812960668756473,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 212.4627227783203,
+    "field_R2": 0.9995514251118073,
+    "MAE_MPa": 0.5061665161552914,
+    "RMSE_MPa": 0.77550237357536,
+    "peak_error_pct": 0.17520001756764,
+    "peak_accuracy": 0.9982479998243236
+  },
+  {
+    "case": "case14_Train56",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case14_Train56\\Train56.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 34686,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.0007691383361816,
+    "predicted_peak_S1_MPa": 260.3804050534637,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d5 case14_Train56) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.9707951381632657,
+    "peak_95_band_MPa": 4.954410213458133,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.9027584708000007,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 269.31072998046875,
+    "field_R2": 0.9962878976914066,
+    "MAE_MPa": 2.012775630761615,
+    "RMSE_MPa": 2.7750050895370983,
+    "peak_error_pct": -3.3159929898273006,
+    "peak_accuracy": 0.966840070101727
+  },
+  {
+    "case": "case3_Train513",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case3_Train513\\Train513.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 42568,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.4647717475891113,
+    "predicted_peak_S1_MPa": 465.39789857484095,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d5 case3_Train513) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.610566671696871,
+    "peak_95_band_MPa": 5.569466340572148,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.196710676525867,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 470.6680908203125,
+    "field_R2": 0.9986487598730959,
+    "MAE_MPa": 2.162025715138959,
+    "RMSE_MPa": 3.273661032996498,
+    "peak_error_pct": -1.1197258425329615,
+    "peak_accuracy": 0.9888027415746704
+  },
+  {
+    "case": "case7_Train517",
+    "mesh": "train\\plate-with-hole-nafems-d5-train-v1\\cases\\case7_Train517\\Train517.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 47861,
+    "load_N": 100000.0,
+    "thickness_mm": 5.0,
+    "inference_s": 2.7489566802978516,
+    "predicted_peak_S1_MPa": 559.3215067219016,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d5 case7_Train517) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.5624162157928386,
+    "peak_95_band_MPa": 6.165601110352782,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.1023357829539637,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 570.9078369140625,
+    "field_R2": 0.9964561142090398,
+    "MAE_MPa": 3.4271235982805,
+    "RMSE_MPa": 7.120904767075425,
+    "peak_error_pct": -2.0294571983437186,
+    "peak_accuracy": 0.9797054280165628
+  },
+  {
+    "case": "case18_Train625",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case18_Train625\\Train625.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 69948,
+    "load_N": 88181.82,
+    "thickness_mm": 12.0,
+    "inference_s": 4.12612247467041,
+    "predicted_peak_S1_MPa": 56.927715732320635,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case18_Train625) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.6474380822488097,
+    "peak_95_band_MPa": 0.7224005535705658,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.2689786412076671,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 57.135406494140625,
+    "field_R2": 0.9994200901510275,
+    "MAE_MPa": 0.19644133876367034,
+    "RMSE_MPa": 0.256391286343066,
+    "peak_error_pct": -0.3635062294363634,
+    "peak_accuracy": 0.9963649377056364
+  },
+  {
+    "case": "case26_Train632",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case26_Train632\\Train632.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 36352,
+    "load_N": 26363.64,
+    "thickness_mm": 3.0,
+    "inference_s": 2.1239612102508545,
+    "predicted_peak_S1_MPa": 48.97705194446214,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case26_Train632) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.5647969312695087,
+    "peak_95_band_MPa": 1.502127155472305,
+    "trust_grade": "LOW",
+    "peak_band_pct": 3.067001985288237,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 47.74663543701172,
+    "field_R2": 0.9946072117891461,
+    "MAE_MPa": 0.18181520112261187,
+    "RMSE_MPa": 0.33670965558567795,
+    "peak_error_pct": 2.576970075878143,
+    "peak_accuracy": 0.9742302992412186
+  },
+  {
+    "case": "case34_Train641",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case34_Train641\\Train641.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 118984,
+    "load_N": 17272.73,
+    "thickness_mm": 11.0,
+    "inference_s": 6.8415303230285645,
+    "predicted_peak_S1_MPa": 6.08539533908796,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case34_Train641) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.0980679410206255,
+    "peak_95_band_MPa": 0.13097067959366102,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.152213164400426,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 6.253527641296387,
+    "field_R2": 0.9953901121602575,
+    "MAE_MPa": 0.05860712328243694,
+    "RMSE_MPa": 0.07138355961500545,
+    "peak_error_pct": -2.6885993290911956,
+    "peak_accuracy": 0.9731140067090881
+  },
+  {
+    "case": "case3_Train611",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case3_Train611\\Train611.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 38048,
+    "load_N": 18181.82,
+    "thickness_mm": 12.0,
+    "inference_s": 2.103250503540039,
+    "predicted_peak_S1_MPa": 11.51807199608982,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case3_Train611) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.47847406123423936,
+    "peak_95_band_MPa": 0.10801753423692617,
+    "trust_grade": "LOW",
+    "peak_band_pct": 0.9378091600191091,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 11.608898162841797,
+    "field_R2": 0.9991026186650606,
+    "MAE_MPa": 0.054873609225592083,
+    "RMSE_MPa": 0.06874474476064897,
+    "peak_error_pct": -0.7823840426363396,
+    "peak_accuracy": 0.9921761595736366
+  },
+  {
+    "case": "case49_Train660",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case49_Train660\\Train660.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 73520,
+    "load_N": 46363.64,
+    "thickness_mm": 14.0,
+    "inference_s": 4.207213401794434,
+    "predicted_peak_S1_MPa": 29.90972067829663,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case49_Train660) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.0249029582763431,
+    "peak_95_band_MPa": 0.6008293996063444,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.0088097982216326,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 30.23289680480957,
+    "field_R2": 0.9989817105347877,
+    "MAE_MPa": 0.15167403251900666,
+    "RMSE_MPa": 0.20872043709729524,
+    "peak_error_pct": -1.0689552132547502,
+    "peak_accuracy": 0.9893104478674525
+  },
+  {
+    "case": "case51_Train663",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case51_Train663\\Train663.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 49180,
+    "load_N": 96363.64,
+    "thickness_mm": 9.0,
+    "inference_s": 2.7731730937957764,
+    "predicted_peak_S1_MPa": 192.38756973497217,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case51_Train663) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.936944639204341,
+    "peak_95_band_MPa": 7.303823808215031,
+    "trust_grade": "LOW",
+    "peak_band_pct": 3.7964114928405084,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 215.2842559814453,
+    "field_R2": 0.9879809081901979,
+    "MAE_MPa": 3.1300831700899083,
+    "RMSE_MPa": 4.384350646015928,
+    "peak_error_pct": -10.635560014405574,
+    "peak_accuracy": 0.8936443998559442
+  },
+  {
+    "case": "case57_Train67",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case57_Train67\\Train67.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 71456,
+    "load_N": 84545.45,
+    "thickness_mm": 14.0,
+    "inference_s": 4.114555835723877,
+    "predicted_peak_S1_MPa": 32.76114996647894,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case57_Train67) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.2255070085958881,
+    "peak_95_band_MPa": 0.7869207703141853,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.4019937368479405,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 35.14841079711914,
+    "field_R2": 0.9391518999898142,
+    "MAE_MPa": 0.4817447270884649,
+    "RMSE_MPa": 0.8429218340457267,
+    "peak_error_pct": -6.791945287141881,
+    "peak_accuracy": 0.9320805471285812
+  },
+  {
+    "case": "case69_Train685",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case69_Train685\\Train685.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 72780,
+    "load_N": 32727.27,
+    "thickness_mm": 11.0,
+    "inference_s": 4.220620632171631,
+    "predicted_peak_S1_MPa": 18.180604622808694,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case69_Train685) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.0853033930129399,
+    "peak_95_band_MPa": 0.38673684892955595,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.1271946503053623,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 18.396427154541016,
+    "field_R2": 0.9909423959439891,
+    "MAE_MPa": 0.12286848442810092,
+    "RMSE_MPa": 0.19820105787996503,
+    "peak_error_pct": -1.1731763451635626,
+    "peak_accuracy": 0.9882682365483644
+  },
+  {
+    "case": "case72_Train688",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case72_Train688\\Train688.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 56244,
+    "load_N": 15454.55,
+    "thickness_mm": 7.0,
+    "inference_s": 3.1259007453918457,
+    "predicted_peak_S1_MPa": 7.896226735309252,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case72_Train688) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 0.6064870755801368,
+    "peak_95_band_MPa": 0.09386360543198183,
+    "trust_grade": "LOW",
+    "peak_band_pct": 1.1887146681370682,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 7.839951992034912,
+    "field_R2": 0.9958695484726158,
+    "MAE_MPa": 0.02957863433235568,
+    "RMSE_MPa": 0.05084895116202213,
+    "peak_error_pct": 0.7177944881743278,
+    "peak_accuracy": 0.9928220551182567
+  },
+  {
+    "case": "case7_Train615",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case7_Train615\\Train615.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 70220,
+    "load_N": 86363.64,
+    "thickness_mm": 16.0,
+    "inference_s": 4.0039262771606445,
+    "predicted_peak_S1_MPa": 55.409825668606956,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case7_Train615) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 1.4400932030009113,
+    "peak_95_band_MPa": 1.5639881411665955,
+    "trust_grade": "LOW",
+    "peak_band_pct": 2.822582677881786,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 55.903011322021484,
+    "field_R2": 0.9985129559454934,
+    "MAE_MPa": 0.3073485557743998,
+    "RMSE_MPa": 0.4500468938384327,
+    "peak_error_pct": -0.8822166136518143,
+    "peak_accuracy": 0.9911778338634819
+  },
+  {
+    "case": "case82_Train697",
+    "mesh": "train\\plate-with-hole-nafems-d6-train-v1\\cases\\case82_Train697\\Train697.vtu",
+    "model": "C:\\Users\\alfre\\Projects\\3d-mesh-stress-gnn\\runs\\kaggle\\runs\\all\\transolver\\20261201-025624_9ddb83b_seed0\\model.pt",
+    "model_type": "transolver",
+    "trained_on": "all",
+    "nodes": 76717,
+    "load_N": 36363.64,
+    "thickness_mm": 10.0,
+    "inference_s": 4.499499559402466,
+    "predicted_peak_S1_MPa": 12.29489430859601,
+    "training_ranges": {
+      "thickness_mm": [
+        1.0,
+        20.0
+      ],
+      "plate_diag_mm": [
+        354.2454893463126,
+        1369.298125924694
+      ],
+      "nodes": [
+        22332,
+        134044
+      ],
+      "n_train_cases": 124
+    },
+    "warnings": [
+      "this exact mesh was in the model's VALIDATION (checkpoint selection) set (d6 case82_Train697) - not a blind test"
+    ],
+    "mesh_status": "seen",
+    "ensemble_members": 4,
+    "peak_spread_pct": 2.2313949024109685,
+    "peak_95_band_MPa": 0.5377213839233023,
+    "trust_grade": "LOW",
+    "peak_band_pct": 4.373534008725498,
+    "trust_calibration": null,
+    "fea_peak_S1_MPa": 12.26416015625,
+    "field_R2": 0.9965614633427575,
+    "MAE_MPa": 0.1198263233575359,
+    "RMSE_MPa": 0.16029734593151407,
+    "peak_error_pct": 0.25060136164601293,
+    "peak_accuracy": 0.9974939863835399
+  }
+]
