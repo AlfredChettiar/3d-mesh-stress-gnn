@@ -78,8 +78,9 @@ for k in range(0, len(SEEDS), 2):
 # 5. Blind validation of the ensemble on all 30 unseen cases (HyperView files + summary)
 models = sorted(glob.glob(f"{OUT}/runs/all/transolver/*/model.pt"))
 print(len(models), "members"); [print(" ", m) for m in models]
-tag = os.path.basename(os.path.dirname(models[0]))
-!python predict.py --blind d1,d2,d3,d4,d5,d6 --model {" ".join(models)} --out {OUT}/validation/all_transolver_ensemble_{tag} | tail -45
+TAG = os.path.basename(os.path.dirname(models[0]))
+MODEL_ARGS = " ".join(models)
+!python predict.py --blind d1,d2,d3,d4,d5,d6 --model {MODEL_ARGS} --out {OUT}/validation/all_transolver_ensemble_{TAG} | tail -45
 """),
         code("""
 # 6. One zip to download (Output tab)
