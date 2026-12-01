@@ -13,8 +13,9 @@ SHARED_BIAS_CASES = {"case18_Train19", "case14_Train25", "case10_Train419", "cas
 
 
 def main(path: str) -> str:
-    rows = json.load(open(path))
-    packs: "OrderedDict[str, list]" = OrderedDict((f"D{i}", []) for i in range(1, 7))
+    with open(path) as f:
+        rows = json.load(f)
+    packs: OrderedDict[str, list] = OrderedDict((f"D{i}", []) for i in range(1, 7))
     for r in rows:
         pack = "D" + r["mesh"].split("nafems-d")[1][0]
         packs[pack].append(r)
@@ -24,9 +25,9 @@ def main(path: str) -> str:
     n = len(rows) + len(packs) - 1
     step = (W - L - R) / n
     out = [f'<svg class="strip-svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="strip-t">',
-           '<title id="strip-t">Signed peak-stress error of the four-model Transolver ensemble on 30 blind '
-           'test cases, grouped by dataset D1 to D6. All cases fall within plus or minus 10 percent; 25 of 30 '
-           'within plus or minus 5 percent.</title>']
+           ('<title id="strip-t">Signed peak-stress error of the four-model Transolver ensemble on 30 blind '
+            'test cases, grouped by dataset D1 to D6. All cases fall within plus or minus 10 percent; 25 of 30 '
+            'within plus or minus 5 percent.</title>')]
     out.append('<g class="svg-grid">' + "".join(
         f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>' for v in (-10, -5, 0, 5, 10)) + "</g>")
     out.append(f'<rect class="strip-band" x="{L}" width="{W - L - R}" y="{y(5):.1f}" height="{y(-5) - y(5):.1f}"/>')
