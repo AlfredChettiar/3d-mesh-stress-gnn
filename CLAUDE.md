@@ -1,120 +1,81 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in this repository. See `SPEC.md` for the
-full project specification.
+Guidance for Claude when working in this repository. `SPEC.md` holds the project specification.
 
 ## Project
 
-3D FEA mesh-to-stress Graph Neural Network surrogate: parametric bracket /
-tubular-joint meshes are treated as node-edge graphs, and a GATv2 model predicts
-per-node Von Mises stress and displacement orders of magnitude faster than FEA.
+Mesh-based ML surrogate that predicts the nodal **max principal stress (S1)** field of a tension-loaded plate
+with a hole, trained on the public AIPhysics.org NAFEMS plate-with-hole datasets D1–D6 (178 cases, 140 unique
+meshes, real FEA results). Selected model: a 4-seed **Transolver** ensemble. `predict.py` applies it to any
+plate mesh and writes OptiStruct `.fem` + Altair `.hwascii` (HyperView), `.vtu`, a report, and a calibrated
+trust grade (HIGH / MEDIUM / LOW).
 
-## Tech Stack
+## Hard rules
 
-| Concern            | Choice                                              |
-| ------------------ | --------------------------------------------------- |
-| Language           | Python 3.14+ in a local virtualenv at `.venv/`      |
-| Deep learning      | PyTorch                                             |
-| Graph learning     | PyTorch Geometric (`torch_geometric.nn.GATv2Conv`)  |
-| Numerics           | NumPy, SciPy (`scipy.spatial`, `scipy.sparse`)      |
-| UI                 | Streamlit                                           |
-| 3D visualisation   | Plotly 3D (`plotly.graph_objects.Mesh3d`)           |
-| Testing            | Pytest                                              |
+- **Never submit anything to the AIPhysics/NAFEMS leaderboard.** Compare only against published numbers.
+  `plugin_template/`, `scripts/package_submission.py` and `docs/submission_contract.md` are history; do not use them.
+- **Blind-test cases (role `test` in `data/splits.json`) are never used for training, checkpoint selection or
+  calibration.** The split is grouped by geometry because D1, D2 and D4 share meshes; never re-split by case.
+- **Traceability:** every reported number must come from a committed results file. Run IDs are
+  `<YYYYmmdd-HHMMSS>_<gitversion>_seed<k>`; one fixed Colab launcher reads a versioned code bundle. Don't create
+  a new notebook per run.
+- Develop on a feature branch and open a PR (Alfred merges from the GitHub app). Don't push to `main`.
 
-## Environment Setup
+## Units and physics
 
-```bash
-python3.14 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-- Always run tools through `.venv` (`.venv/bin/python`, `.venv/bin/pytest`).
-- Pin dependencies in `requirements.txt`; do not install packages globally.
-- If a dependency lacks Python 3.14 wheels, report it rather than silently
-  downgrading the Python requirement.
-
-## Commands
-
-```bash
-python -m src.mesh_generator --n-samples 1000 --out data/dataset.pt
-python -m src.train --data data/dataset.pt --out runs/latest
-streamlit run app.py
-pytest -q
-```
+- Units are **mm, N, MPa** throughout, as in the NAFEMS data. No SI conversion.
+- Targets are normalized for training; all metrics are reported in MPa after de-normalizing.
+- Stress fields must be finite. Peak error is signed: (predicted peak − FEA peak) / FEA peak, in percent.
+- Ground truth is the datasets' FEA. The closed-form relations in `src/physics.py` only non-dimensionalize.
 
 ## Layout
 
 ```
-app.py                 # Streamlit entry point (UI only, no model/physics logic)
+predict.py              standalone predictor (HyperView/ParaView files, report, trust grade); not used in training
 src/
-  __init__.py
-  mesh_generator.py    # parametric geometry, graph build, BCs, ground truth
-  physics.py           # analytical / semi-empirical stress & displacement
-  gnn_model.py         # MLPBaseline, GATv2Surrogate
-  train.py             # training, evaluation, benchmarking, metric logging
-  viz.py               # Plotly figure builders (shared by app.py)
-tests/                 # mirrors src/ (test_mesh_generator.py, ...)
-data/  runs/           # generated artefacts, git-ignored
+  dataset.py io_vtu.py  NAFEMS case reader; numpy-only VTK XML reader/writer
+  meshdata.py           solver-independent mesh sample + general node/edge features
+  metrics.py            AIPhysics-style scoring (field R², peak accuracy, Ktn)
+  trust.py              calibrated peak band + trust grade (floor fitted on validation cases)
+  export_hw.py          .fem + .hwascii writers
+  physics.py geometry.py gp.py model.py   POD-GP baseline (per pack)
+  nn/data.py            feature caches, geometry-grouped split (data/splits.json), case lists by role
+  nn/models.py          Transolver and MeshGraphNet in plain PyTorch
+  nn/train.py           training + validation; writes runs/<pack>/<model>/<run_id>/{model.pt,metrics.json,...}
+scripts/                calibrate_trust, render_contours, portfolio_error_strip, make_*_notebook, compare_nn, ...
+results/                committed results: validation/<run>/summary.json, calibration/<ensemble>/, figures/, d1..d5 (POD-GP)
+docs/                   results_blind_comparison.md (main results write-up)
+notebooks/              train_colab.ipynb (fixed launcher), train_kaggle.ipynb (generated, embeds the bundle)
+train/ data/ runs/ validation/ dist/   local data, caches, checkpoints and outputs (git-ignored)
 ```
 
-Rules:
-- Keep modules small and single-purpose; `app.py` only imports from `src/`.
-- No business logic in notebooks or `app.py`. Put it in `src/` and test it.
-- Public functions get type hints and short docstrings that state **units**.
-- Configuration goes in dataclasses or CLI args, never magic numbers inline.
-- All randomness flows from an explicit seed (`numpy.random.Generator`,
-  `torch.manual_seed`) so datasets and runs are reproducible.
+## Commands
 
-## Physical Guardrails
+```bash
+python -m src.nn.train --pack all --model transolver --seed 0 --max-minutes 60    # one ensemble member
+python predict.py --blind d1,d2,d3,d4,d5,d6 --model <m0> <m1> <m2> <m3> --out validation/<name>
+python predict.py --val d1,d2,d3,d4,d5,d6 --model <...> --calibration none --out validation/<name>
+python -m scripts.calibrate_trust fit results/validation/<val run>/summary.json
+python -m scripts.calibrate_trust apply results/validation/<blind run>/summary.json
+python -m scripts.render_contours <validation dir> <case> ... --tag <tag>
+python -m scripts.make_colab_notebook && python -m scripts.make_kaggle_notebook   # bundle + notebooks
+pytest -q            # or: python -m tests.run (no pytest needed; used on Kaggle)
+```
 
-Use SI units throughout (m, N, Pa, kg); convert only at the UI boundary
-(display in mm / MPa).
+On the Windows laptop, use `.venv\Scripts\python.exe` (set up by `setup_windows.bat`, CPU PyTorch).
 
-Ground truth and predictions must satisfy:
+## Compute
 
-- **Non-negativity:** Von Mises stress `σ_vm >= 0` and displacement magnitude
-  `|u| >= 0` everywhere. Models output via a non-negative head (e.g. softplus)
-  or predict in log space.
-- **Finite values:** no NaN/Inf in features, targets or predictions; assert in
-  dataset generation and in training.
-- **Fixed supports:** nodes with a Dirichlet boundary condition have
-  `u = 0` exactly (enforce by masking, not by learning).
-- **Elastic regime:** generated loads are scaled so `max σ_vm` stays below the
-  material yield strength (default steel: E = 210 GPa, ν = 0.30,
-  σ_y = 250 MPa). Reject or rescale samples that violate it.
-- **Linearity / scaling:** for linear elasticity, doubling the load doubles
-  stress and displacement; doubling E halves displacement. Keep a pytest that
-  checks this on the ground-truth generator.
-- **Equilibrium sanity:** net applied load matches net reaction at supports
-  within a stated tolerance.
-- **Geometry validity:** positive dimensions, fillet radius < smaller adjacent
-  feature, no degenerate (zero-area) elements, connected graph.
-- **Stress concentration:** a Kt factor at steps/fillets/joints is bounded
-  (typically 1 <= Kt <= 4); never produce a concentration lower than nominal.
-- Normalise targets for training, but compute and report all metrics in
-  physical units (MPa, mm) after de-normalising.
-- Ground truth is analytical / semi-empirical, **not** a real FEA solve. Label
-  it as such in code, UI and docs; never present it as validated FEA.
+Free Colab T4, and Kaggle T4 x2 via "Save & Run All (Commit)". The laptop (Ryzen 5, 16 GB, CPU only) is for
+inference and small runs, only when it's on. The Kaggle notebook's `PRETRAINED` setting reuses earlier
+checkpoints without retraining.
 
-## Testing
+## Code style and tests
 
-- Pytest, under `tests/`, one test module per `src/` module.
-- Cover: graph connectivity and shapes, BC masking, physical invariants above,
-  determinism under a fixed seed, model forward shapes and non-negativity, a
-  tiny overfit smoke test (few epochs, small data), and metric functions.
-- Tests must be fast (< 60 s total) and CPU-only; use small meshes/datasets.
-- Run `pytest -q` before every commit and fix failures rather than skipping.
-
-## Code Style
-
-- Formatting/linting with `ruff` (line length 100); type-check with `mypy` where
-  practical.
-- Prefer vectorised NumPy / tensor operations over Python loops over nodes.
-- Seed and log every experiment; write metrics to `runs/<name>/metrics.json`.
-- Do not commit data, checkpoints, `.venv/`, or `runs/`.
-
-## Git Workflow
-
-- Develop on a feature branch; open a Pull Request, do not push to `main`.
-- Small focused commits with imperative messages.
+- `ruff` with line length 100. Type hints and short docstrings that state units on public functions.
+- Vectorized NumPy/torch over Python loops over nodes. Seed all randomness.
+- Tests live in `tests/` (one module per `src/` module where practical). Keep them CPU-only and fast; tests
+  that need torch or local data skip cleanly. Run them before every commit.
+- When adding a `src/`, `scripts/` or `tests/` file that runs on Colab or Kaggle, add it to `INCLUDE` in
+  `scripts/make_colab_notebook.py`.
+- Don't commit data, checkpoints, `.venv/`, `runs/`, `validation/` or `dist/`.
