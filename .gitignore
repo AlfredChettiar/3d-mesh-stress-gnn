@@ -6,3 +6,21 @@ __pycache__/
 .mypy_cache/
 data/
 runs/
+# --- plate-with-hole surrogate ---
+train/
+resume/
+data/*
+!data/splits.json
+submissions/
+results/*/loocv_preds.npz
+*.tar.gz
+logs/
+results/*/model.npz.bak
+results/d?_*/model.npz
+results/d?_*/loocv_preds.npz
+runs/*/*/*/model.pt
+dist/
+/validation/
+/predictions/
+results/*/model.npz
+results/*/figs/contact_sheet.png

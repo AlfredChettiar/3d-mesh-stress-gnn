@@ -1,0 +1,4 @@
+numpy>=1.26
+matplotlib>=3.8
+pytest>=8
+# torch (CPU) is installed by setup_windows.bat from https://download.pytorch.org/whl/cpu
