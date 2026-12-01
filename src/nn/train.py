@@ -104,6 +104,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--lr", type=float)
     ap.add_argument("--subsample", type=int)
+    ap.add_argument("--patience", type=int, help="epochs without validation improvement before stopping")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=0.0, help="wall-clock budget; same for every model")
     ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
@@ -117,7 +118,7 @@ def main() -> None:
                       device=dev, amp=(dev == "cuda" and not a.no_amp), model_kw=json.loads(a.model_kw))
     if a.model == "mgn":
         cfg.epochs, cfg.eval_every, cfg.patience = 150, 5, 40
-    for k in ("epochs", "lr", "subsample"):
+    for k in ("epochs", "lr", "subsample", "patience"):
         if getattr(a, k) is not None:
             setattr(cfg, k, getattr(a, k))
     if a.smoke:

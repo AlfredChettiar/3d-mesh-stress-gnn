@@ -65,7 +65,8 @@ def main() -> None:
     ap.add_argument("--load-N", type=float)
     ap.add_argument("--thickness-mm", type=float)
     ap.add_argument("--load-axis", default="z", choices=list(AXES))
-    ap.add_argument("--model", default=None, help="checkpoint (default: most recently trained model)")
+    ap.add_argument("--model", nargs="+", default=None,
+                    help="one checkpoint, or several (ensemble: mean + spread); default: most recently trained model")
     ap.add_argument("--out", default="predictions")
     a = ap.parse_args()
 
@@ -73,8 +74,9 @@ def main() -> None:
         for pk, name, folder in blind_test_cases():
             print(f"{pk}  {name:18s} {folder}")
         return
-    model_path = Path(a.model or latest_model())
-    model, ck = load_model(model_path)
+    paths = [Path(p) for p in (a.model or [latest_model()])]
+    members = [load_model(p) for p in paths]
+    model, ck, model_path = members, members[0][1], paths[0]
     if a.blind:
         packs_ = a.blind.split(",")
         rows = []
@@ -94,12 +96,12 @@ def write_summary(out: Path, rows: list[dict], model_path: Path) -> None:
     (out / "summary.json").write_text(json.dumps(rows, indent=2))
     lines = [f"# Blind validation of `{model_path}`", "",
              "Cases never used for training or model selection (mesh-grouped split, data/splits.json).", "",
-             "| case | nodes | load N | FEA peak MPa | predicted peak MPa | peak error % | field R² | MAE MPa | mesh status | warnings |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "| case | nodes | load N | FEA peak MPa | predicted peak MPa | peak error % | field R² | MAE MPa | ens. spread % | trust | warnings |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['case']} | {r['nodes']:,} | {r['load_N']:g} | {r.get('fea_peak_S1_MPa', float('nan')):.2f} | "
                      f"{r['predicted_peak_S1_MPa']:.2f} | {r.get('peak_error_pct', float('nan')):+.2f} | "
-                     f"{r.get('field_R2', float('nan')):.4f} | {r.get('MAE_MPa', float('nan')):.2f} | {r['mesh_status']} | "
+                     f"{r.get('field_R2', float('nan')):.4f} | {r.get('MAE_MPa', float('nan')):.2f} | {r['peak_spread_pct']:.1f} | {r['trust_grade']} | "
                      f"{len(r['warnings'])} |")
     if rows:
         r2 = [r["field_R2"] for r in rows if "field_R2" in r]
@@ -133,10 +135,18 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
 
     cfg = ck["config"]
     t0 = time.time()
+    preds = []
     with torch.no_grad():
-        out = model(torch.from_numpy(feats.x), torch.from_numpy(feats.edges), torch.from_numpy(feats.edge_attr))
-    s1 = (out[:, 0].double().numpy() * ck["std"] + ck["mean"]) * feats.sigma_ref
+        for mdl, ckm in model:                                  # ensemble members (1 = single model)
+            out = mdl(torch.from_numpy(feats.x), torch.from_numpy(feats.edges), torch.from_numpy(feats.edge_attr))
+            preds.append((out[:, 0].double().numpy() * ckm["std"] + ckm["mean"]) * feats.sigma_ref)
+    P = np.stack(preds)
+    s1, s1_std = P.mean(0), P.std(0)
     infer_s = time.time() - t0
+    n_mem = len(preds)
+    i_pk = int(np.argmax(s1))
+    peak_members = P.max(1)
+    peak_spread_pct = float(100 * peak_members.std() / s1[i_pk]) if n_mem > 1 else float("nan")
 
     packs = [f"d{i}" for i in range(1, 7)] if cfg["pack"] == "all" else cfg["pack"].split(",")
     rng = training_ranges(model_path.parent, tuple(packs))     # cached: loaded once per run
@@ -163,13 +173,19 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
     status = "seen" if g in seen else "unseen by this model"
 
     run = model_path.parent.name
-    out_dir = Path(a.out) / f"{name}__{cfg['model']}_{cfg['pack']}_{run}"
+    out_dir = Path(a.out) / f"{name}__{cfg['model']}_{cfg['pack']}_{run}" if n_mem == 1 else Path(a.out) / name
     out_dir.mkdir(parents=True, exist_ok=True)
     fields = {"S1 predicted [MPa]": s1}
+    if n_mem > 1:
+        fields["S1 ensemble 95% band [MPa]"] = 1.96 * s1_std
+    grade = ("n/a (single model)" if n_mem == 1 else
+             "LOW" if warnings or peak_spread_pct > 8 else "MEDIUM" if peak_spread_pct > 3 else "HIGH")
     report = {"mesh": str(mesh_path), "model": str(model_path), "model_type": cfg["model"], "trained_on": cfg["pack"],
               "nodes": len(pts), "load_N": load_N, "thickness_mm": t_mm, "inference_s": infer_s,
               "predicted_peak_S1_MPa": float(s1.max()), "training_ranges": rng, "warnings": warnings,
-              "mesh_status": status}
+              "mesh_status": status, "ensemble_members": n_mem,
+              "peak_spread_pct": peak_spread_pct, "peak_95_band_MPa": float(1.96 * peak_members.std()) if n_mem > 1 else None,
+              "trust_grade": grade}
     if truth is not None:
         truth = np.asarray(truth, float)
         err = s1 - truth
@@ -185,7 +201,9 @@ def predict_case(case_dir: Path | None, mesh: Path | None, a, model, ck: dict, m
     lines = [f"# Prediction report: {name}", "", f"- model: {cfg['model']} trained on {cfg['pack']} (`{model_path}`)",
              f"- mesh: `{mesh_path}` ({len(pts):,} nodes), load {load_N:g} N, thickness {t_mm:g} mm",
              f"- predicted peak S1: **{s1.max():.2f} MPa** (inference {infer_s:.2f} s)",
-             f"- mesh status: **{status}**"]
+             f"- mesh status: **{status}**",
+             (f"- ensemble of {n_mem}: peak {s1[i_pk]:.1f} ± {1.96 * peak_members.std():.1f} MPa (95 %), "
+              f"spread {peak_spread_pct:.1f} % -> trust **{grade}**" if n_mem > 1 else "- single model (no uncertainty)")]
     if truth is not None:
         lines += [f"- FEA peak S1: {truth.max():.2f} MPa -> peak error **{report['peak_error_pct']:+.2f} %**",
                   f"- field R²: **{report['field_R2']:.4f}**, MAE {report['MAE_MPa']:.2f} MPa, RMSE {report['RMSE_MPa']:.2f} MPa"]
